@@ -74,7 +74,7 @@ const posts = {
         ["PostDeclauding-05.jpg", "Five slides or five hundred"],
       ],
       caption: `Sales cuts slides. Legal changes copy. Marketing updates messaging. And the deck still has to look and sound like your company when they're done. It's a real circus.\n\nAI is a great act to have in the show. It's fast, it's tireless, and it can get a solid first draft on stage in minutes. But every great act needs someone holding the reins. Someone who knows your brand, your audience, and what the slide is actually supposed to say.\n\nThat's where we come in. We let AI do what it does best, then our designers take it from there: your template, your brand, your story, ready for the next round of revisions. Because there's always another round.\n\nFive slides or five hundred. We turn AI's first draft into a deck your team can actually use.\n\nWe call it Declauding.\n\nReady to see what AI can do with a ringmaster? Start the show at dpshow.com. #Declauding #TheDogAndPonyShow`,
-      tags: ["5 SLIDES", "DECLAUDING", "SCHEDULE CHECK"],
+      tags: ["5 SLIDES", "DECLAUDING", "AI + DESIGN"],
     },
     {
       id: "q1",
