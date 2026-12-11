@@ -12,7 +12,9 @@
         const active = dot.getAttribute("aria-pressed") === "true" || dot.classList.contains("is-active");
         if (thumbs[index]) {
           thumbs[index].classList.toggle("is-active", active);
-          thumbs[index].setAttribute("aria-current", active ? "true" : "false");
+          if (thumbs[index].getAttribute("aria-current") !== (active ? "true" : "false")) {
+            thumbs[index].setAttribute("aria-current", active ? "true" : "false");
+          }
         }
       });
       if (image && rail && image.naturalWidth && image.naturalHeight) {
@@ -25,4 +27,6 @@
   document.addEventListener("load", syncRatios, true);
   new MutationObserver(syncRatios).observe(document.body, { childList: true, attributes: true, subtree: true, attributeFilter: ["aria-pressed", "class", "src"] });
 })();
+
+
 
