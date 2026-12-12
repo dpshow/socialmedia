@@ -1,5 +1,6 @@
 const asset = (name) => `assets/nov-dec-2026/${name}`;
 
+
 const posts = {
   november: [
     {
@@ -88,7 +89,22 @@ const posts = {
   ],
 };
 
+
+const surveyPost = posts.december.find((post) => post.id === "survey");
+const singleSurveyPost = {
+  ...surveyPost,
+  id: "survey-single",
+  subtitle: "Single-card post · AI-YAY-YAY! Apparently, the magic needs a little work.",
+  slides: surveyPost.slides.slice(0, 1),
+  tags: ["SINGLE POST", "SURVEY", "59 / 53 / 47 / 24"],
+};
+surveyPost.slides = surveyPost.slides.slice(1);
+surveyPost.subtitle = "Carousel post · five slides on the frustrations clients shared about AI-generated creative.";
+surveyPost.tags = ["5 SLIDES", "SURVEY", "59 / 53 / 47 / 24"];
+posts.december.splice(posts.december.indexOf(surveyPost), 0, singleSurveyPost);
+
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+
 
 function renderPost(post) {
   const slide = post.slides[0];
@@ -97,116 +113,13 @@ function renderPost(post) {
   card.dataset.post = post.id;
   card.innerHTML = `
     <div class="post-art">
-      <div class="art-window" aria-label="Carrossel: ${escapeHtml(post.title)}">
-        <button class="slide-arrow prev" type="button" aria-label="Slide anterior" ${post.slides.length < 2 ? "disabled" : ""}>‹</button>
+      <div class="art-window" aria-label="${post.slides.length > 1 ? "Carrossel" : "Post"}: ${escapeHtml(post.title)}">
+        <button class="slide-arrow prev" type="button" aria-label="Slide anterior" ${post.slides.length < 2 ? "hidden disabled" : ""}>‹</button>
         <a class="slide-link" href="${asset(slide[0])}" target="_blank" rel="noreferrer" aria-label="Abrir arte em tamanho original">
           <img src="${asset(slide[0])}" alt="${escapeHtml(slide[1])}" loading="lazy" />
         </a>
-        <button class="slide-arrow next" type="button" aria-label="Próximo slide" ${post.slides.length < 2 ? "disabled" : ""}>›</button>
+        <button class="slide-arrow next" type="button" aria-label="Próximo slide" ${post.slides.length < 2 ? "hidden disabled" : ""}>›</button>
       </div>
       <div class="art-controls">
         <div class="slide-dots" role="group" aria-label="Selecionar slide"></div>
-        <span class="slide-count">01 / ${String(post.slides.length).padStart(2, "0")}</span>
-        <a class="image-link" href="${asset(slide[0])}" download>DOWNLOAD SLIDE</a><a class="image-link download-carousel" href="assets/downloads/${post.id}.zip" download>DOWNLOAD CAROUSEL</a>
-      </div>
-    </div>
-    <div class="post-copy">
-      <div class="post-meta"><span class="post-date">${escapeHtml(post.date)}</span></div>
-      <h3 class="post-title">${escapeHtml(post.title)}</h3>
-      <p class="post-subtitle">${escapeHtml(post.subtitle)}</p>
-      <div class="caption-shell">
-        <div class="caption-top"><span class="caption-label">CAPTION</span><button class="copy-button" type="button">COPY CAPTION</button></div>
-        <p class="caption-text">${escapeHtml(post.caption)}</p>
-      </div>
-      
-      <div class="post-tags">${post.tags.map((tag) => `<span class="post-tag">${escapeHtml(tag)}</span>`).join("")}</div>
-    </div>`;
-  card._post = post;
-  return card;
-}
-
-function setSlide(card, index) {
-  const post = card._post;
-  const safeIndex = (index + post.slides.length) % post.slides.length;
-  const [file, label] = post.slides[safeIndex];
-  const image = card.querySelector(".slide-link img");
-  const imageLink = card.querySelector(".slide-link");
-  const download = card.querySelector(".image-link");
-  image.src = asset(file);
-  image.alt = label;
-  imageLink.href = asset(file);
-  imageLink.setAttribute("aria-label", `Abrir arte: ${label}`);
-  download.href = asset(file);
-  card.querySelector(".slide-count").textContent = `${String(safeIndex + 1).padStart(2, "0")} / ${String(post.slides.length).padStart(2, "0")}`;
-  const dots = card.querySelector(".slide-dots");
-  dots.innerHTML = post.slides.map((item, dotIndex) => `<button class="slide-dot ${dotIndex === safeIndex ? "is-active" : ""}" type="button" aria-label="Ir para slide ${dotIndex + 1}: ${escapeHtml(item[1])}" aria-pressed="${dotIndex === safeIndex}"></button>`).join("");
-  dots.querySelectorAll(".slide-dot").forEach((dot, dotIndex) => dot.addEventListener("click", () => setSlide(card, dotIndex)));
-  card.dataset.slide = String(safeIndex);
-}
-
-function mountMonth(month) {
-  const root = document.getElementById(`posts-${month}`);
-  root.replaceChildren(...posts[month].map(renderPost));
-  root.querySelectorAll(".post-card").forEach((card) => {
-    setSlide(card, 0);
-    card.querySelector(".prev").addEventListener("click", () => setSlide(card, Number(card.dataset.slide) - 1));
-    card.querySelector(".next").addEventListener("click", () => setSlide(card, Number(card.dataset.slide) + 1));
-    card.querySelector(".copy-button").addEventListener("click", async (event) => {
-      const button = event.currentTarget;
-      try {
-        await navigator.clipboard.writeText(card._post.caption);
-        button.textContent = "COPIED";
-        showToast("Caption copied to clipboard");
-      } catch {
-        const helper = document.createElement("textarea");
-        helper.value = card._post.caption;
-        helper.style.position = "fixed";
-        helper.style.opacity = "0";
-        document.body.append(helper);
-        helper.select();
-        document.execCommand("copy");
-        helper.remove();
-        button.textContent = "COPIED";
-        showToast("Caption copied to clipboard");
-      }
-      window.setTimeout(() => { button.textContent = "COPY CAPTION"; }, 1700);
-    });
-  });
-}
-
-let toastTimer;
-function showToast(message) {
-  const toast = document.querySelector(".toast");
-  toast.textContent = message;
-  toast.classList.add("is-visible");
-  clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 1700);
-}
-
-document.querySelectorAll(".month-tab").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".month-tab").forEach((item) => {
-      const active = item === tab;
-      item.classList.toggle("is-active", active);
-      item.setAttribute("aria-selected", String(active));
-      item.tabIndex = active ? 0 : -1;
-    });
-    document.querySelectorAll(".month-section").forEach((section) => {
-      const active = section.id === `month-${tab.dataset.month}`;
-      section.hidden = !active;
-      section.classList.toggle("is-active", active);
-    });
-    document.getElementById(`month-${tab.dataset.month}`).scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  tab.addEventListener("keydown", (event) => {
-    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-    event.preventDefault();
-    const tabs = [...document.querySelectorAll(".month-tab")];
-    const next = tabs[(tabs.indexOf(tab) + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-    next.focus();
-    next.click();
-  });
-});
-
-mountMonth("november");
-mountMonth("december");
+        <span class="slide-count" ${post.slides.length < 2 ? "hidden" : ""}>01 / ${String(post.slides.length).padStart(2, "0")}</span>
