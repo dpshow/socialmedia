@@ -24,13 +24,9 @@ const posts = {
       date: "DECEMBER 2026",
       title: "AI Bingo",
       subtitle: "Because apparently we’re all using the same robot.",
-      slides: [
-        ["PostAIBingo.jpg", "AI Bingo — capa"],
-        ["PostProjectHighlight_PostAIBingo-06.jpg", "AI redesigned tells Bingo"],
-        ["PostProjectHighlight_PostAIBingo-07.jpg", "The Bingo card"],
-      ],
+      slides: [["PostAIBingo.jpg", "AI Bingo — card"]],
       caption: `Anyone else playing AI Bingo?\n\nOne more purple gradient, seven-fingered human or enthusiastic “You're absolutely right!” and we've got a full house.\n\nBonus points if you've spent 45 minutes asking AI to fix one thing, only to have it change everything else. And Claude, not every slide needs an eyebrow and three boxes.\n\nWe love AI. We use it every day. But if we're all using similar tools, how do we make sure our brands don't all start looking and sounding alike?\n\nThat's where a little human ingenuity goes a long way.\n\nHow many squares have you ticked off today? What did we miss?\n\n🎪 Same circus. New tricks.`,
-      tags: ["3 ARTES NA PASTA", "AI HUMOR", "REVISAR"],
+      tags: ["SINGLE POST", "AI HUMOR"],
     },
     {
       id: "abstract",
@@ -59,7 +55,7 @@ const posts = {
         ["PostSurvey05.png", "Attack of the clones"],
       ],
       caption: `AI-YAY-YAY! Apparently, the magic needs a little work.\n\nWe asked our clients what frustrates them most about AI-generated creative. The results?\n\n🎪 59% – The output looks too generic. Apparently, originality isn't always on the menu.\n\n🎪 53% – Assets are hard to edit. Some are beautifully editable. Others require a little creative surgery.\n\n🎪 47% – Creative drifts off-brand. Close enough might work for horseshoes, but not for brand guidelines.\n\n🎪 24% – Too much prompting. Surprisingly, the least of these four frustrations!\n\nAI has come a long way. It can generate impressive visuals, create editable graphics and even learn your brand. But getting it to do all three consistently? That's where the real juggling act begins.\n\nThe challenge is no longer simply generating creative. It's making it distinctive, consistently on-brand, easily editable and ready for real-world use.\n\nAt Dog & Pony, we're combining AI's impressive new tricks with decades of creative expertise to bridge the gap between generated and genuinely finished.\n\nAI is a talented performer. It still needs a ringmaster.\n\nStart the show at dpshow.com.\n\n#SameCircusNewTricks #TheDogAndPonyShow #HumanPlusAI`,
-      tags: ["6 SLIDES", "SURVEY", "59 / 53 / 47 / 24"],
+      tags: ["5 SLIDES", "SURVEY", "59 / 53 / 47 / 24"],
     },
     {
       id: "declauding",
