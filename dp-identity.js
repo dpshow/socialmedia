@@ -11,7 +11,7 @@
     const dots = Array.from(card.querySelectorAll(".slide-dot"));
     const image = card.querySelector(".slide-link img");
     if (!windowEl || !image) return;
-    const setRatio = () => { setRatio(); };
+    const setRatio = () => { if (image.naturalWidth && image.naturalHeight) windowEl.style.setProperty("--slide-ratio", image.naturalWidth + " / " + image.naturalHeight); };
     image.addEventListener("load", setRatio);
     new MutationObserver(setRatio).observe(image,{attributes:true,attributeFilter:["src"]});
     setRatio();
