@@ -8,10 +8,14 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasGsap = () => !reduced && window.gsap;
 
-  /* ---------- review data (kept in this browser) ---------- */
-  const KEY = (id) => `dp-social-review:${id}`;
-  const load = (id) => { try { return JSON.parse(localStorage.getItem(KEY(id))) || {}; } catch { return {}; } };
-  const save = (id, data) => { try { localStorage.setItem(KEY(id), JSON.stringify(data)); } catch {} };
+  /* ---------- review data: this browser, or GitHub when connected (review-store.js) ---------- */
+  const S = window.ReviewStore;
+  let unsubs = [];
+  const fmtDate = (v) => {
+    const d = new Date(v);
+    return isNaN(d) ? String(v || "") : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d);
+  };
+  const fail = (e) => { console.error(e); toast(e && e.message ? e.message : "Could not save. Try again.", 6000); };
 
   /* ---------- paths ---------- */
   const base = (f) => f.replace(/\.[^.]+$/, "");
@@ -100,6 +104,7 @@
       if (hasGsap()) gsap.fromTo(ch, { y: 40, opacity: 0, rotate: -4 }, { y: 0, opacity: 1, rotate: 0, duration: .7, ease: "back.out(1.6)" });
     }
     const list = $("#post-list");
+    unsubs.forEach((u) => u()); unsubs = [];
     list.replaceChildren(...m.posts.map((p) => renderPost(m, p)));
     if (hasGsap()) {
       gsap.from(list.children, { y: 40, opacity: 0, duration: .6, ease: "power2.out", stagger: .08, clearProps: "transform,opacity" });
@@ -135,7 +140,8 @@
 
   function renderPost(m, post) {
     const multi = post.slides.length > 1;
-    const st = load(post.id);
+    S.register(post.id, { title: post.title, month: monthLabel(m) });
+    const st = S.get(post.id);
     const orig = captionOf(m, post);
     const el = document.createElement("article");
     el.className = "post";
@@ -179,7 +185,7 @@
         </div>
 
         <div class="block">
-          <div class="block__head"><label class="label block__title" for="cap-${post.id}">Caption · editable</label><button class="reset" type="button" data-reset="caption">Restore original</button></div>
+          <div class="block__head"><label class="label block__title" for="cap-${post.id}">Caption · editable</label><span class="block__note" data-save></span><button class="reset" type="button" data-reset="caption">Restore original</button></div>
           <textarea class="field" id="cap-${post.id}" data-f="caption" rows="4" spellcheck="true"></textarea>
           <div class="block__head" style="margin-top:20px"><label class="label block__title" for="tag-${post.id}">Hashtags · editable</label><button class="reset" type="button" data-reset="hashtags">Restore original</button></div>
           <textarea class="field field--tags" id="tag-${post.id}" data-f="hashtags" rows="1" placeholder="No hashtags on this post. Add some here."></textarea>
@@ -236,30 +242,52 @@
     }
 
     /* --- status --- */
-    el.querySelectorAll(".status button").forEach((b) => b.addEventListener("click", () => {
-      const s = load(post.id);
-      s.status = s.status === b.dataset.v ? "" : b.dataset.v;
-      save(post.id, s);
-      el.dataset.status = s.status;
-      el.querySelectorAll(".status button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === s.status));
-      toast(s.status ? `Marked as ${b.textContent.toLowerCase()}` : "Status cleared", 1600);
+    const drawStatus = (v) => {
+      el.dataset.status = v || "";
+      el.querySelectorAll(".status button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === v));
+    };
+    el.querySelectorAll(".status button").forEach((b) => b.addEventListener("click", async () => {
+      const before = S.get(post.id).status;
+      const v = before === b.dataset.v ? "" : b.dataset.v;
+      drawStatus(v);
+      try {
+        await S.setStatus(post.id, v);
+        toast(v ? `Marked as ${b.textContent.toLowerCase()}` : "Status cleared", 1600);
+      } catch (e) { drawStatus(before); fail(e); }
     }));
 
     /* --- caption fields --- */
     const fields = {};
+    const saveNote = $("[data-save]", el);
+    const timers = {};
+    const dirty = {};
+    const setSave = (t) => { if (saveNote) saveNote.textContent = t; };
+    async function persist(k, v) {
+      try {
+        setSave(S.connected ? "Saving to GitHub…" : "");
+        await S.setText(post.id, k, v);
+        dirty[k] = false;
+        setSave(S.connected ? "Saved to GitHub" : "Saved in this browser");
+      } catch (e) { setSave("Not saved"); fail(e); }
+    }
     el.querySelectorAll("textarea[data-f]").forEach((t) => {
       const k = t.dataset.f;
       fields[k] = t;
       t.value = typeof st[k] === "string" ? st[k] : orig[k];
       t.addEventListener("input", () => {
         autosize(t);
-        const s = load(post.id); s[k] = t.value; save(post.id, s);
+        dirty[k] = true;
+        setSave(S.connected ? "Editing…" : "");
+        clearTimeout(timers[k]);
+        timers[k] = setTimeout(() => persist(k, t.value), S.connected ? 1200 : 250);
       });
+      t.addEventListener("blur", () => { if (dirty[k]) { clearTimeout(timers[k]); persist(k, t.value); } });
     });
-    el.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", () => {
+    el.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", async () => {
       const k = b.dataset.reset;
+      clearTimeout(timers[k]);
       fields[k].value = orig[k]; autosize(fields[k]);
-      const s = load(post.id); delete s[k]; save(post.id, s);
+      await persist(k, null);
       toast("Original text restored", 1600);
     }));
     const fullText = () => [fields.caption.value.trim(), fields.hashtags.value.trim()].filter(Boolean).join("\n\n");
@@ -299,42 +327,94 @@
     const tList = $(".tickets", el);
     const count = $("[data-count]", el);
     function drawTickets() {
-      const s = load(post.id);
-      const t = s.tickets || [];
+      const t = S.get(post.id).tickets;
       const open = t.filter((x) => !x.done).length;
       count.textContent = t.length ? `${open} open · ${t.length - open} resolved` : "";
       if (!t.length) { tList.innerHTML = `<p class="empty">No notes yet.</p>`; return; }
-      tList.innerHTML = t.map((x, i) => `
+      tList.innerHTML = t.map((x) => `
         <div class="ticket${x.done ? " is-done" : ""}">
-          <input type="checkbox" ${x.done ? "checked" : ""} data-i="${i}" aria-label="Mark as resolved">
-          <div><p>${esc(x.text)}</p><small>${esc(x.at)}${x.done ? " · resolved" : ""}</small></div>
-          <button class="ticket__del" type="button" data-del="${i}" aria-label="Delete ticket">×</button>
+          <input type="checkbox" ${x.done ? "checked" : ""} data-id="${esc(x.id)}" aria-label="Mark as resolved">
+          <div><p>${esc(x.text)}</p><small>${x.by ? `@${esc(x.by)} · ` : ""}${esc(fmtDate(x.at))}${x.done ? " · resolved" : ""}</small></div>
+          <button class="ticket__del" type="button" data-del="${esc(x.id)}" aria-label="Delete ticket">×</button>
         </div>`).join("");
-      tList.querySelectorAll("input").forEach((c) => c.addEventListener("change", () => {
-        const s2 = load(post.id); s2.tickets[+c.dataset.i].done = c.checked; save(post.id, s2); drawTickets();
+      const tid = (v) => (/^\d+$/.test(v) ? +v : v);
+      tList.querySelectorAll("input").forEach((c) => c.addEventListener("change", async () => {
+        c.disabled = true;
+        try { await S.setTicketDone(post.id, tid(c.dataset.id), c.checked); }
+        catch (e) { c.checked = !c.checked; c.disabled = false; fail(e); }
       }));
-      tList.querySelectorAll("[data-del]").forEach((d) => d.addEventListener("click", () => {
+      tList.querySelectorAll("[data-del]").forEach((d) => d.addEventListener("click", async () => {
         if (!confirm("Delete this ticket?")) return;
-        const s2 = load(post.id); s2.tickets.splice(+d.dataset.del, 1); save(post.id, s2); drawTickets();
+        try { await S.deleteTicket(post.id, tid(d.dataset.del)); } catch (e) { fail(e); }
       }));
     }
     const form = $(".newticket", el);
     const nt = $("textarea", form);
+    const addBtn = $("button[type=submit]", form);
     nt.addEventListener("input", () => autosize(nt));
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = nt.value.trim();
       if (!text) return nt.focus();
-      const s = load(post.id);
-      s.tickets = s.tickets || [];
-      s.tickets.unshift({ text, done: false, at: new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date()) });
-      save(post.id, s);
-      nt.value = ""; autosize(nt);
-      drawTickets();
+      addBtn.disabled = true;
+      try {
+        await S.addTicket(post.id, text);
+        nt.value = ""; autosize(nt);
+      } catch (err) { fail(err); }
+      addBtn.disabled = false;
     });
     nt.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) form.requestSubmit(); });
     drawTickets();
+
+    /* --- someone else changed something (or we reconnected) --- */
+    unsubs.push(S.on((id) => {
+      if (id !== "*" && id !== post.id) return;
+      const now = S.get(post.id);
+      drawStatus(now.status);
+      drawTickets();
+      Object.entries(fields).forEach(([k, t]) => {
+        if (document.activeElement === t || dirty[k]) return;
+        const v = typeof now[k] === "string" ? now[k] : orig[k];
+        if (t.value !== v) { t.value = v; autosize(t); }
+      });
+    }));
     return el;
+  }
+
+  /* ---------- GitHub connection ---------- */
+  function setupSync() {
+    const box = $("#sync");
+    const dlg = $("#gh-dialog");
+    const input = $("#gh-token");
+    const err = $("#gh-error");
+    const draw = () => {
+      box.innerHTML = S.connected
+        ? `<button class="sync__on" type="button" title="Notes are shared through GitHub (${esc(S.repo)})"><span class="sync__dot"></span>Shared · @${esc(S.user || "github")}</button>`
+        : `<button class="btn btn--sm" type="button">Connect GitHub</button>`;
+      $("button", box).addEventListener("click", () => {
+        if (S.connected) {
+          if (confirm(`Disconnect GitHub on this browser?\n\nNotes stay in ${S.repo}. This browser goes back to local notes until you connect again.`)) { S.disconnect(); draw(); toast("Disconnected from GitHub"); }
+        } else { err.textContent = ""; input.value = ""; dlg.showModal(); input.focus(); }
+      });
+    };
+    $("#gh-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (e.submitter && e.submitter.value === "cancel") return dlg.close();
+      const t = input.value.trim();
+      if (!t) return input.focus();
+      err.textContent = "Checking…";
+      try {
+        const who = await S.connect(t);
+        dlg.close(); draw();
+        toast(`Connected as @${who}. Notes, status and caption edits are now shared with the team.`, 4200);
+      } catch (x) { err.textContent = x.message || "Could not connect."; }
+    });
+    draw();
+    S.on((id) => { if (id === "*") draw(); });
+    if (S.connected) S.refresh().catch(fail);
+    const quiet = () => { if (S.connected && document.visibilityState === "visible") S.refresh().catch(() => {}); };
+    setInterval(quiet, 45000);
+    document.addEventListener("visibilitychange", quiet);
   }
 
   /* ---------- boot ---------- */
@@ -343,6 +423,7 @@
     const first = pickInitial();
     renderTabs(first);
     showMonth(first, false);
+    setupSync();
     addEventListener("hashchange", () => {
       const id = location.hash.replace("#", "");
       if (current && id !== current.id && MONTHS.some((m) => m.id === id)) showMonth(id, true);

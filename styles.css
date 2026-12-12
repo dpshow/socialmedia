@@ -126,11 +126,17 @@ ul{margin:0;padding:0;list-style:none}
 .arrow:hover{transform:translateY(-50%) scale(1.08)}
 .count{margin-top:14px;color:var(--maroon);font-family:var(--display);font-weight:700;font-variation-settings:'wght' 700;font-size:16px;letter-spacing:.06em}
 
-.thumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;width:100%;max-width:max(300px,var(--artw));margin-top:18px;padding:0}
-.thumb{display:block;padding:0;aspect-ratio:3/4;border:.5px solid var(--red-dark);border-radius:4px;overflow:hidden;background:var(--cream);cursor:pointer;box-shadow:3px 3px 0 0 var(--shadow-2);transition:transform .18s ease,box-shadow .18s ease}
-.thumb img{display:block;width:100%;height:100%;object-fit:cover}
-.thumb:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 0 var(--shadow-2)}
-.thumb[aria-current="true"]{outline:3px solid var(--red);outline-offset:2px}
+/* the slides sit edge to edge, as the carousel reads when you swipe it */
+.thumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0;width:100%;max-width:max(300px,var(--artw));margin-top:18px;padding:0;
+  border:.5px solid var(--red-dark);border-radius:4px;overflow:hidden;background:var(--cream);box-shadow:4px 4px 0 0 var(--shadow-2)}
+.thumbs li{min-width:0}
+.thumb{position:relative;display:block;width:100%;padding:0;margin:0;aspect-ratio:3/4;border:0;border-radius:0;background:var(--cream);cursor:pointer}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .18s ease}
+.thumb[aria-current="false"] img{opacity:.62}
+.thumb:hover img{opacity:1}
+.thumb[aria-current="true"]::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--red);pointer-events:none}
+.thumb:focus-visible{outline:none}
+.thumb:focus-visible::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--maroon)}
 
 .downloads{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:22px;padding-inline:24px}
 
@@ -193,13 +199,7 @@ ul{margin:0;padding:0;list-style:none}
 /* ---- footer (the D&P site's slim footer) ----------------------------------- */
 .foot{background:var(--white);color:var(--black);font:400 19px/30px var(--body);margin-top:60px;border-top:.5px solid var(--cream-line)}
 .foot a{text-decoration:none}
-.foot__map{position:relative;padding:72px 260px 0 0}
-.foot__rule{height:1px;background:var(--red-dark);max-width:1000px}
-.foot__cols{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-top:18px;max-width:1000px}
-.foot__cols ul:nth-child(1) li,.foot__cols ul:nth-child(4) li:first-child,.foot__cols ul:nth-child(2) li:first-child,.foot__cols ul:nth-child(3) li:first-child{font-weight:500}
-.foot__cols li a:hover{color:var(--red)}
-.foot__bear{position:absolute;right:20px;top:40px;width:170px;height:auto;pointer-events:none}
-.foot__base{display:flex;align-items:center;flex-wrap:wrap;gap:21px;padding:70px 0 40px}
+.foot__base{display:flex;align-items:center;flex-wrap:wrap;gap:21px;padding:40px 0}
 .foot__logo img{width:200px;height:20px;display:block}
 .foot__social{display:flex;gap:10px}
 .foot__social a{display:grid;place-items:center;width:30px;height:30px;border-radius:3px;background:var(--acid);color:var(--red-dark);border:.5px solid var(--red-dark);box-shadow:2px 2px 0 0 var(--shadow);transition:transform .14s,background .14s}
@@ -207,6 +207,27 @@ ul{margin:0;padding:0;list-style:none}
 .foot__social svg{width:100%;height:100%;fill:currentColor;display:block}
 .foot__copy{margin:0;font-size:15px;line-height:1}
 .foot__joke{margin:0 0 0 11px;font-family:var(--display);font-weight:700;font-variation-settings:'wght' 700;font-size:18px;line-height:1.1;text-transform:uppercase;color:var(--red)}
+
+/* ---- GitHub sync --------------------------------------------------------- */
+.sync{margin-left:auto}
+.sync__on{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:3px;cursor:pointer;
+  font-family:var(--display);font-weight:600;font-variation-settings:'wght' 600;font-size:17px;line-height:1;text-transform:uppercase;
+  background:var(--paper);color:var(--maroon);border:.5px solid var(--cream-line);box-shadow:3px 3px 0 0 var(--shadow)}
+.sync__on:hover{border-color:var(--red-dark)}
+.sync__dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(0,135,90,.18)}
+.ghd{width:min(600px,92vw);padding:0;border:.5px solid var(--red-dark);border-radius:8px;background:var(--white);color:var(--ink);box-shadow:8px 8px 0 0 rgba(80,10,20,.18)}
+.ghd::backdrop{background:rgba(61,8,15,.55)}
+.ghd form{padding:30px 32px 28px}
+.ghd__title{margin:0 0 12px;font-family:var(--display);font-weight:500;font-variation-settings:'wght' 500;font-size:36px;line-height:1;text-transform:uppercase;color:var(--red-dark)}
+.ghd p,.ghd li{font-size:16px;line-height:1.55}
+.ghd ol{padding-left:20px;margin:12px 0 18px}
+.ghd li{margin-bottom:6px}
+.ghd a{color:var(--red-dark)}
+.ghd__label{display:block;color:var(--maroon);margin-bottom:8px}
+.ghd__input{padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.ghd__fine{margin:10px 0 0;color:#6b5b55;font-size:14px!important}
+.ghd__error{margin:8px 0 0;min-height:1.4em;color:var(--red);font-size:15px!important}
+.ghd__actions{display:flex;justify-content:flex-end;gap:12px;margin-top:14px}
 
 /* ---- toast ------------------------------------------------------------------ */
 .toast{position:fixed;left:50%;bottom:28px;z-index:50;max-width:min(560px,90vw);transform:translate(-50%,20px);opacity:0;pointer-events:none;
@@ -223,16 +244,15 @@ ul{margin:0;padding:0;list-style:none}
   .nav__row{height:68px}
   .nav__logo img{width:180px}
   .nav__label{font-size:15px;padding-left:14px}
+  .nav__label{display:none}
   .hero__row{grid-template-columns:1fr;padding-top:40px}
   .hero__char{display:none}
   .stage{padding-inline:16px}
-  .thumbs{padding-inline:16px;gap:8px}
+  .thumbs{width:calc(100% - 32px)}
   .arrow{width:44px;height:44px}
   .arrow--prev{left:8px}.arrow--next{right:8px}
   .copy{padding:28px 20px 32px}
-  .foot__map{padding-right:0}
-  .foot__bear{display:none}
-  .foot__joke{margin-left:0}
+      .foot__joke{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
