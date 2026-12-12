@@ -38,4 +38,16 @@
     image.addEventListener("load", sync); new MutationObserver(sync).observe(image,{attributes:true,attributeFilter:["src"]});
     windowEl.after(rail); sync();
   });
+  const pageTitle = document.querySelector("#page-title");
+  const monthTabs = Array.from(document.querySelectorAll(".month-tab"));
+  const updateMonthTitle = (tab) => {
+    if (!pageTitle || !tab) return;
+    const month = tab.id === "tab-december" ? "DECEMBER" : "NOVEMBER";
+    const year = document.createElement("span");
+    year.textContent = "2026";
+    pageTitle.replaceChildren(document.createTextNode(month), document.createElement("br"), year);
+  };
+  monthTabs.forEach((tab) => tab.addEventListener("click", () => updateMonthTitle(tab)));
+  updateMonthTitle(monthTabs.find((tab) => tab.getAttribute("aria-selected") === "true") || monthTabs[0]);
+  if (monthTabs[0]) new MutationObserver(() => updateMonthTitle(monthTabs.find((tab) => tab.getAttribute("aria-selected") === "true") || monthTabs[0])).observe(monthTabs[0].parentElement, {subtree:true, attributes:true, attributeFilter:["aria-selected"]});
 })();
