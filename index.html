@@ -1,170 +1,112 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#201b1d" />
-    <meta name="description" content="D&P social media artwork, carousels and captions for November and December 2026." />
-    <title>D&P Social Media — November–December 2026</title>
-    <link rel="stylesheet" href="styles.css" />
-    <script src="app.js?v=3" defer></script>
-    <script src="editable-captions.js?v=5" defer></script>
-    <script src="dp-identity.js?v=5" defer></script>
-    <script src="dp-layout.js?v=11" defer></script>
-    <script src="review-status.js?v=1" defer></script>
-    <script src="dp-polish.js?v=2" defer></script>
-  </head>
-  <body>
-    <header class="topbar">
-      <a class="brand" href="#top" aria-label="D&P Social Review, início"><span class="brand-mark">D<span>&</span>P</span><span class="brand-divider"></span><span class="brand-label">SOCIAL REVIEW</span></a>
-      <div class="topbar-right"><span class="edition">SOCIAL REVIEW</span></div>
-    </header>
-    <main id="top">
-      <section class="hero" aria-labelledby="page-title">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> THE DOG & PONY SHOW <span class="eyebrow-slash">/</span> SOCIAL MEDIA</div>
-          <h1 id="page-title">November–<br /><em>December</em> 2026</h1>
-          <p class="hero-deck">Every post, every slide, and the words that bring it all together.</p>
-          
-        </div>
-        
-      </section>
-      <nav class="month-nav" aria-label="Choose a month"><div class="month-tabs" role="tablist" aria-label="Monthly content"><button class="month-tab is-active" id="tab-november" role="tab" aria-selected="true" aria-controls="month-november" data-month="november"><span>11</span> NOVEMBER <small>01 POST</small></button><button class="month-tab" id="tab-december" role="tab" aria-selected="false" aria-controls="month-december" data-month="december" tabindex="-1"><span>12</span> DECEMBER <small>06 POSTS</small></button></div></nav>
-      <section class="month-section is-active" id="month-november" role="tabpanel" aria-labelledby="tab-november"><div class="month-heading" id="november"><div><p class="section-kicker">NOVEMBER 2026 <span>·</span> 01 POST</p><h2>Gratitude takes the stage.</h2></div></div><div id="posts-november" class="post-list"></div></section>
-      <section class="month-section" id="month-december" role="tabpanel" aria-labelledby="tab-december" hidden><div class="month-heading" id="december"><div><p class="section-kicker">DECEMBER 2026 <span>·</span> 06 POSTS</p><h2>A full bill of creative.</h2></div></div><div id="posts-december" class="post-list"></div></section>
-      <footer class="site-footer" aria-label="The Dog &amp; Pony Show"><div class="footer-main"><a class="footer-logo" href="https://dpshow.com" target="_blank" rel="noreferrer" aria-label="The Dog &amp; Pony Show"><img src="https://dpsite.web.app/assets/img/dp-logo.svg?v=f914e00b" alt="D&amp;P" /></a><nav class="footer-navigation" aria-label="Footer navigation"><div class="footer-link-group"><h2>EXPLORE</h2><a href="https://dpsite.web.app/">Home</a><a href="https://dpsite.web.app/work/">Work</a><a href="https://dpsite.web.app/work/">Case studies</a></div><div class="footer-link-group"><h2>WHAT WE DO</h2><a href="https://dpsite.web.app/work/">Presentations &amp; keynotes</a><a href="https://dpsite.web.app/work/">Video &amp; motion</a><a href="https://dpsite.web.app/work/">Events &amp; experiences</a><a href="https://dpsite.web.app/work/">Copy &amp; content</a><a href="https://dpsite.web.app/work/">Social &amp; campaigns</a></div><div class="footer-link-group"><h2>ABOUT</h2><a href="https://dpsite.web.app/about/">About D&amp;P</a><a href="https://dpsite.web.app/backstage/">Backstage</a></div><div class="footer-link-group"><h2>FOLLOW THE SHOW</h2><a href="https://dpshow.com/">DPSHOW.COM ↗</a><a href="https://dpshow.github.io/socialmedia/">SOCIAL REVIEW</a></div></nav></div><div class="footer-bottom"><p>© 2026 The Dog &amp; Pony Show · Silicon Valley, CA</p><p>NO DOGS OR PONIES WERE HARMED IN THE MAKING OF THIS WEBSITE. WE CAN’T SPEAK FOR THE MONKEY.</p></div></footer>
-    </main>
-    <div class="toast" role="status" aria-live="polite"></div>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#faf5eb">
+  <meta name="description" content="The Dog & Pony Show social review: artwork, carousels and captions, month by month.">
+  <title>D&amp;P Social Review</title>
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/bigshoulders-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20261212">
+</head>
+<body>
+<a class="skip" href="#posts">Skip to posts</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-x" viewBox="220 0.25 30 30"><path d="M238.93,21.26h1.41l-9.130-12.07h-1.52l9.24,12.07ZM239.82,7.75h2.55l-5.59,6.37,6.53,8.630h-5.13l-4.01-5.25-4.59,5.25h-2.55l5.92-6.81-6.25-8.19h5.25l3.62,4.79,4.25-4.79Z"/></symbol>
+  <symbol id="ic-facebook" viewBox="260 0.25 30 30"><path d="M272.75,9.71v2.16h-2.25v3.38h2.25v9h3.38v-9h3.11l.27-3.38h-3.37v-1.25c0-.72.52-1,1.21-1h2.16v-3.38h-2.86c-2.7,0-3.890,1.19-3.890,3.46Z"/></symbol>
+  <symbol id="ic-instagram" viewBox="300 0.25 30 30"><path d="M315,7.46c2.54,0,2.84,0,3.84.06,2.57.12,3.78,1.34,3.89,3.89.05,1,.05,1.3.05,3.84s0,2.84-.05,3.84c-.12,2.55-1.32,3.78-3.89,3.89-1,.05-1.3.06-3.84.06s-2.84,0-3.84-.06c-2.58-.12-3.78-1.35-3.89-3.9-.05-1-.06-1.3-.06-3.84s.01-2.84.06-3.840c.12-2.55,1.32-3.78,3.89-3.89,1-.05,1.3-.05,3.84-.05ZM315,5.75c-2.58,0-2.9.01-3.92.06-3.45.16-5.37,2.07-5.53,5.53-.05,1.01-.06,1.34-.06,3.92s.01,2.9.06,3.92c.16,3.45,2.07,5.37,5.53,5.53,1.01.05,1.34.06,3.92.06s2.9-.01,3.92-.06c3.45-.16,5.37-2.07,5.53-5.53.05-1.01.06-1.34.06-3.92s-.01-2.9-.06-3.92c-.16-3.45-2.07-5.37-5.53-5.53-1.01-.05-1.34-.06-3.92-.06ZM315,10.37c-2.69,0-4.88,2.18-4.88,4.88s2.18,4.88,4.88,4.88,4.88-2.18,4.88-4.88-2.18-4.88-4.88-4.88ZM315,18.42c-1.75,0-3.17-1.42-3.17-3.17s1.42-3.17,3.17-3.17,3.17,1.42,3.17,3.17-1.42,3.17-3.17,3.17ZM320.07,9.04c-.63,0-1.14.51-1.14,1.14s.51,1.14,1.14,1.14,1.14-.51,1.14-1.14-.51-1.14-1.14-1.14Z"/></symbol>
+  <symbol id="ic-linkedin" viewBox="340 0.25 30 30"><rect x="348" y="12.3" width="2.85" height="10.45"/><path d="M349.42,11.1c.92,0,1.66-.75,1.66-1.68s-.74-1.68-1.66-1.68-1.66.75-1.66,1.68.74,1.68,1.66,1.68Z"/><path d="M355.59,17.43c0-2.96,3.8-3.2,3.8,0v5.32h2.85v-6.42c0-4.99-5.32-4.81-6.65-2.35v-1.68h-2.85v10.45h2.85v-5.32Z"/></symbol>
+  <symbol id="ic-mail" viewBox="380 0.25 30 30"><path d="M394.99,6.25l-8.99,6.54v11.46h18v-11.46l-9.01-6.54ZM394.99,8.1l7.34,5.33-5.05,3.44-2.29-1.85-2.29,1.85-5.05-3.44,7.33-5.33ZM387.5,15.14l4,2.72-4,3.24v-5.96ZM387.86,22.75l7.14-5.79,7.14,5.79h-14.29ZM402.5,21.1l-4-3.24,4-2.72v5.96Z"/></symbol>
+  <symbol id="ic-prev" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-next" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap nav__row">
+    <a class="nav__logo" href="https://dpshow.com" target="_blank" rel="noopener" aria-label="The Dog &amp; Pony Show">
+      <img src="assets/brand/dp-logo.svg" alt="Dog &amp; Pony" width="260" height="26">
+    </a>
+    <span class="nav__label">Social review</span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero__row">
+      <div class="hero__copy">
+        <p class="eyebrow">The Dog &amp; Pony Show <span>/</span> Social media</p>
+        <h1 class="hero__title" id="hero-title" aria-live="polite">November 2026</h1>
+        <p class="hero__lede" id="hero-lede">Every post, every slide, and the words that bring it all together.</p>
+        <nav class="months" aria-label="Choose a month">
+          <div class="months__tabs" role="tablist" id="month-tabs"></div>
+        </nav>
+      </div>
+      <img class="hero__char" id="hero-char" src="assets/brand/bear.webp" alt="" aria-hidden="true" width="400" height="549">
+    </div>
+  </section>
+
+  <section class="posts" id="posts" aria-labelledby="month-kicker">
+    <div class="wrap">
+      <div class="posts__head">
+        <p class="kicker" id="month-kicker"></p>
+        <h2 class="posts__title" id="month-headline"></h2>
+      </div>
+      <div class="posts__list" id="post-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__map">
+      <div class="foot__rule" aria-hidden="true"></div>
+      <div class="foot__cols">
+        <ul><li><a href="https://dpsite.web.app/">Home</a></li></ul>
+        <ul>
+          <li><a href="https://dpsite.web.app/work/">Work</a></li>
+          <li><a href="https://dpsite.web.app/work/criblcon-keynote/">Case study pages</a></li>
+        </ul>
+        <ul>
+          <li><a href="https://dpsite.web.app/work/#what-we-do">What we do</a></li>
+          <li><a href="https://dpsite.web.app/services/presentations/">Presentations &amp; keynotes</a></li>
+          <li><a href="https://dpsite.web.app/services/video/">Video &amp; motion</a></li>
+          <li><a href="https://dpsite.web.app/services/social/">Social &amp; campaigns</a></li>
+        </ul>
+        <ul>
+          <li><a href="https://dpsite.web.app/about/">About</a></li>
+          <li><a href="https://dpsite.web.app/backstage/">Backstage</a></li>
+        </ul>
+        <p class="foot__cta"><a class="btn btn--sm" href="https://dpsite.web.app/start-the-show/">Let’s start the show</a></p>
+      </div>
+      <img class="foot__bear" src="assets/brand/monkey.webp" alt="" aria-hidden="true" width="320" height="549" loading="lazy">
+    </div>
+    <div class="foot__base">
+      <a class="foot__logo" href="https://dpshow.com" aria-label="The Dog &amp; Pony Show"><img src="assets/brand/dp-logo.svg" alt="Dog &amp; Pony" width="200" height="20"></a>
+      <ul class="foot__social">
+        <li><a href="https://www.linkedin.com/company/dog-pony-show" target="_blank" rel="noopener" aria-label="LinkedIn"><svg><use href="#ic-linkedin"/></svg></a></li>
+        <li><a href="https://www.instagram.com/heyitsdpshow/" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#ic-instagram"/></svg></a></li>
+        <li><a href="https://x.com/dpshowsj" target="_blank" rel="noopener" aria-label="X"><svg><use href="#ic-x"/></svg></a></li>
+        <li><a href="https://www.facebook.com/dpshowsj1" target="_blank" rel="noopener" aria-label="Facebook"><svg><use href="#ic-facebook"/></svg></a></li>
+        <li><a href="mailto:hello@dpshow.com" aria-label="Email"><svg><use href="#ic-mail"/></svg></a></li>
+      </ul>
+      <p class="foot__copy">© 2026 The Dog &amp; Pony Show · Silicon Valley, CA</p>
+      <p class="foot__joke">No dogs or ponies were harmed in the making of this website. We can’t speak for the monkey.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+<script src="posts.js?v=20261212" defer></script>
+<script src="app.js?v=20261212" defer></script>
+</body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

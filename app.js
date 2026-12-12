@@ -1,227 +1,369 @@
-const asset = (name) => `assets/nov-dec-2026/${name}`;
+/* D&P Social Review — the whole page, one file. Content lives in posts.js. */
+(() => {
+  "use strict";
+  const MONTHS = window.MONTHS || [];
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const pad = (n) => String(n).padStart(2, "0");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasGsap = () => !reduced && window.gsap;
 
-const posts = {
-  november: [
-    {
-      id: "thanksgiving",
-      date: "NOV 26 · 2026",
-      title: "Thanksgiving",
-      subtitle: "A thank-you from the whole troupe — with a seven-legged turkey in the mix.",
-      slides: [
-        ["Post_Thanksgiving01.png", "Stuffed with Gratitude"],
-        ["Post_Thanksgiving02.png", "Gobble, gobble, what a show!"],
-        ["Post_Thanksgiving03.png", "How to carve a turkey"],
-        ["Post_Thanksgiving04.png", "Pro tip: always keep a human in the loop"],
-        ["Post_Thanksgiving05.png", "Follow us. Big things are coming."],
-      ],
-      caption: `We asked AI to carve the turkey. It delivered seven legs and no edible meat. The bear is thrilled. Dinner is not.\n\nHappy Thanksgiving from the whole troupe, and thank you for the trust that keeps this circus on the road. Written by humans. Mostly.\n\nSwipe for the program, then catch the song at film.dpshow.com.`,
-      tags: ["5 SLIDES", "LINKEDIN", "THANKSGIVING"],
-    },
-  ],
-  december: [
-    {
-      id: "bingo",
-      date: "DECEMBER 2026",
-      title: "AI Bingo",
-      subtitle: "Because apparently we’re all using the same robot.",
-      slides: [["PostAIBingo.jpg", "AI Bingo — card"]],
-      caption: `Anyone else playing AI Bingo?\n\nOne more purple gradient, seven-fingered human or enthusiastic “You're absolutely right!” and we've got a full house.\n\nBonus points if you've spent 45 minutes asking AI to fix one thing, only to have it change everything else. And Claude, not every slide needs an eyebrow and three boxes.\n\nWe love AI. We use it every day. But if we're all using similar tools, how do we make sure our brands don't all start looking and sounding alike?\n\nThat's where a little human ingenuity goes a long way.\n\nHow many squares have you ticked off today? What did we miss?\n\n🎪 Same circus. New tricks.`,
-      tags: ["SINGLE POST", "AI HUMOR"],
-    },
-    {
-      id: "abstract",
-      date: "DECEMBER 2026",
-      title: "Abstract: The Great Dismantling",
-      subtitle: "Making the Abstract Anything But.",
-      slides: [
-        ["PostProjectHighlight01.png", "Project Highlight — cover"],
-        ["PostProjectHighlight02.png", "An opening that sets the stage"],
-        ["PostProjectHighlight03.png", "Serious research. Seriously good-looking."],
-        ["PostProjectHighlight04.png", "Custom infographics and bold statistical callouts"],
-        ["PostProjectHighlight05.png", "Seven sectors. One cohesive system."],
-        ["PostProjectHighlight06.png", "From concept to launch-ready in under four weeks"],
-      ],
-      caption: `Making the Abstract Anything But.\n\n50 states. Seven sectors. A year’s worth of research. A 41-page report packed with enough data to make a spreadsheet nervous.\n\nOur friends at Abstract had done the heavy lifting on the research. Our job was to make it as compelling visually as it was intellectually.\n\nArmed with a basic set of brand guidelines, samples of existing creative and plenty of creative freedom, we set out to establish a distinctive look and feel for the report, extending Abstract’s visual identity in new ways while staying true to their brand.\n\nFrom a conceptual cover that sets the stage to custom infographics, bold statistical callouts, branded photography and sector summaries cleverly built around Abstract’s logo, every design decision was made to help readers navigate, digest and connect with the information.\n\nThe result? A cohesive, visually engaging publication that brings clarity to complexity. From initial creative concepts to launch-ready in under four weeks, holidays included.\n\nA standing ovation for the Abstract team for their trust, collaboration and the opportunity to do what we do best.\n\nMaking the complex compelling. Now that’s our kind of act.\n\nReady to give your research a proper entrance? Start the show at dpshow.com. #TheDogAndPonyShow`,
-      tags: ["6 SLIDES", "PROJECT HIGHLIGHT", "ABSTRACT"],
-    },
-    {
-      id: "survey",
-      date: "DECEMBER 2026",
-      title: "AI frustration survey insight",
-      subtitle: "AI-YAY-YAY! Apparently, the magic needs a little work.",
-      slides: [
-        ["PostSurvey.jpg", "AI-YAY-YAY — abertura"],
-        ["PostSurvey01.png", "AI-YAY-YAY! — survey results"],
-        ["PostSurvey02.png", "Attack of the clones"],
-        ["PostSurvey03.png", "Editable-ish"],
-        ["PostSurvey04.png", "Fifty shades of off-brand"],
-        ["PostSurvey05.png", "Prompt and circumstance"],
-        ["PostSurvey06.png", "Generating is easy. Finishing is the real trick."],
-      ],
-      caption: `AI-YAY-YAY! Apparently, the magic needs a little work.\n\nWe asked our clients what frustrates them most about AI-generated creative. The results?\n\n🎪 59% – The output looks too generic. Apparently, originality isn't always on the menu.\n\n🎪 53% – Assets are hard to edit. Some are beautifully editable. Others require a little creative surgery.\n\n🎪 47% – Creative drifts off-brand. Close enough might work for horseshoes, but not for brand guidelines.\n\n🎪 24% – Too much prompting. Surprisingly, the least of these four frustrations!\n\nAI has come a long way. It can generate impressive visuals, create editable graphics and even learn your brand. But getting it to do all three consistently? That's where the real juggling act begins.\n\nThe challenge is no longer simply generating creative. It's making it distinctive, consistently on-brand, easily editable and ready for real-world use.\n\nAt Dog & Pony, we're combining AI's impressive new tricks with decades of creative expertise to bridge the gap between generated and genuinely finished.\n\nAI is a talented performer. It still needs a ringmaster.\n\nStart the show at dpshow.com.\n\n#SameCircusNewTricks #TheDogAndPonyShow #HumanPlusAI`,
-      tags: ["5 SLIDES", "SURVEY", "59 / 53 / 47 / 24"],
-    },
-    {
-      id: "declauding",
-      date: "DECEMBER 2026",
-      title: "Declauding AI",
-      subtitle: "Five slides or five hundred. We turn AI’s first draft into a deck your team can use.",
-      slides: [
-        ["PostDeclauding-01.jpg", "Declauding — capa"],
-        ["PostDeclauding-02.jpg", "Claude slides: 73 needed intervention"],
-        ["PostDeclauding-03.jpg", "Editable does not always mean presentable"],
-        ["PostDeclauding-04.jpg", "AI speeds the process; designers bring the magic"],
-        ["PostDeclauding-05.jpg", "Five slides or five hundred"],
-      ],
-      caption: `Sales cuts slides. Legal changes copy. Marketing updates messaging. And the deck still has to look and sound like your company when they're done. It's a real circus.\n\nAI is a great act to have in the show. It's fast, it's tireless, and it can get a solid first draft on stage in minutes. But every great act needs someone holding the reins. Someone who knows your brand, your audience, and what the slide is actually supposed to say.\n\nThat's where we come in. We let AI do what it does best, then our designers take it from there: your template, your brand, your story, ready for the next round of revisions. Because there's always another round.\n\nFive slides or five hundred. We turn AI's first draft into a deck your team can actually use.\n\nWe call it Declauding.\n\nReady to see what AI can do with a ringmaster? Start the show at dpshow.com. #Declauding #TheDogAndPonyShow`,
-      tags: ["5 SLIDES", "DECLAUDING", "AI + DESIGN"],
-    },
-    {
-      id: "q1",
-      date: "DECEMBER 2026",
-      title: "Q1 Main Event",
-      subtitle: "What’s headlining yours?",
-      slides: [["Post.jpg", "Q1 Main Event — circus bill"]],
-      caption: `2027 is coming in hot. Is your marketing team ready for the opening act?\n\nSales kickoffs, investor events, product launches, campaigns, executive presentations... Q1 has a funny way of turning into a three-ring circus before the year even starts.\n\nWhether you've got one big production or a whole season of them, we're here to help bring your ideas to life. From one-off projects to flexible creative retainers, we can jump in where you need us, without adding another performer to your payroll.\n\nSo, what's headlining your show in 2027?`,
-      tags: ["1 ARTE", "Q1 PLANNING", "2027"],
-    },
-  ],
-};
+  /* ---------- review data (kept in this browser) ---------- */
+  const KEY = (id) => `dp-social-review:${id}`;
+  const load = (id) => { try { return JSON.parse(localStorage.getItem(KEY(id))) || {}; } catch { return {}; } };
+  const save = (id, data) => { try { localStorage.setItem(KEY(id), JSON.stringify(data)); } catch {} };
 
-const surveyPost = posts.december.find((post) => post.id === "survey");
-const singleSurveyPost = {
-  ...surveyPost,
-  id: "survey-single",
-  subtitle: "Single-card post · AI-YAY-YAY! Apparently, the magic needs a little work.",
-  slides: surveyPost.slides.slice(0, 1),
-  tags: ["SINGLE POST", "SURVEY", "59 / 53 / 47 / 24"],
-};
-surveyPost.slides = surveyPost.slides.slice(1);
-surveyPost.subtitle = "Carousel post · six slides on the frustrations clients shared about AI-generated creative.";
-surveyPost.tags = ["6 SLIDES", "SURVEY", "59 / 53 / 47 / 24"];
-posts.december.splice(posts.december.indexOf(surveyPost), 0, singleSurveyPost);
+  /* ---------- paths ---------- */
+  const base = (f) => f.replace(/\.[^.]+$/, "");
+  const full = (m, f) => `assets/${m.folder}/${f}`;
+  const view = (f) => `assets/view/${base(f)}.webp`;
+  const thumb = (f) => `assets/thumb/${base(f)}.webp`;
 
-const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+  /* ---------- toast ---------- */
+  let toastTimer;
+  function toast(msg, ms = 2600) {
+    const t = $(".toast");
+    t.textContent = msg;
+    t.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("is-on"), ms);
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const h = document.createElement("textarea");
+      h.value = text; h.style.cssText = "position:fixed;opacity:0";
+      document.body.append(h); h.select();
+      const ok = document.execCommand("copy"); h.remove(); return ok;
+    }
+  }
+  function download(href, name) {
+    const a = document.createElement("a");
+    a.href = href; a.download = name || href.split("/").pop();
+    document.body.append(a); a.click(); a.remove();
+  }
 
-function renderPost(post) {
-  const slide = post.slides[0];
-  const carouselZip = post.id === "abstract" ? "assets/downloads/abstract-carousel.zip" : `assets/downloads/${post.id}.zip`;
-  const card = document.createElement("article");
-  card.className = "post-card";
-  card.dataset.post = post.id;
-  card.innerHTML = `
-    <div class="post-art">
-      <div class="art-window" aria-label="${post.slides.length > 1 ? "Carrossel" : "Post"}: ${escapeHtml(post.title)}">
-        <button class="slide-arrow prev" type="button" aria-label="Slide anterior" ${post.slides.length < 2 ? "hidden disabled" : ""}>‹</button>
-        <a class="slide-link" href="${asset(slide[0])}" target="_blank" rel="noreferrer" aria-label="Abrir arte em tamanho original">
-          <img src="${asset(slide[0])}" alt="${escapeHtml(slide[1])}" loading="lazy" />
-        </a>
-        <button class="slide-arrow next" type="button" aria-label="Próximo slide" ${post.slides.length < 2 ? "hidden disabled" : ""}>›</button>
-      </div>
-      <div class="art-controls">
-        <div class="slide-dots" role="group" aria-label="Selecionar slide"></div>
-        <span class="slide-count" ${post.slides.length < 2 ? "hidden" : ""}>01 / ${String(post.slides.length).padStart(2, "0")}</span>
-        <a class="image-link" href="${asset(slide[0])}" download>DOWNLOAD SLIDE</a><a class="image-link download-carousel" href="${carouselZip}" download ${post.slides.length < 2 ? "hidden" : ""}>DOWNLOAD CAROUSEL</a>
-      </div>
-    </div>
-    <div class="post-copy">
-      <div class="post-meta"><span class="post-date">${escapeHtml(post.date)}</span></div>
-      <h3 class="post-title">${escapeHtml(post.title)}</h3>
-      <p class="post-subtitle">${escapeHtml(post.subtitle)}</p>
-      <div class="caption-shell">
-        <div class="caption-top"><span class="caption-label">CAPTION</span><button class="copy-button" type="button">COPY CAPTION</button></div>
-        <p class="caption-text">${escapeHtml(post.caption)}</p>
-      </div>
-      
-      <div class="post-tags">${post.tags.map((tag) => `<span class="post-tag">${escapeHtml(tag)}</span>`).join("")}</div>
-    </div>`;
-  card._post = post;
-  return card;
-}
+  /* ---------- months ---------- */
+  const monthLabel = (m) => `${m.name} ${m.year}`;
+  function pickInitial() {
+    const fromHash = location.hash.replace("#", "");
+    if (MONTHS.some((m) => m.id === fromHash)) return fromHash;
+    const now = new Date();
+    const cur = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+    return (MONTHS.find((m) => m.id === cur) || MONTHS[MONTHS.length - 1]).id;
+  }
 
-function setSlide(card, index) {
-  const post = card._post;
-  const safeIndex = (index + post.slides.length) % post.slides.length;
-  const [file, label] = post.slides[safeIndex];
-  const image = card.querySelector(".slide-link img");
-  const imageLink = card.querySelector(".slide-link");
-  const download = card.querySelector(".image-link");
-  image.src = asset(file);
-  image.alt = label;
-  imageLink.href = asset(file);
-  imageLink.setAttribute("aria-label", `Abrir arte: ${label}`);
-  download.href = asset(file);
-  card.querySelector(".slide-count").textContent = `${String(safeIndex + 1).padStart(2, "0")} / ${String(post.slides.length).padStart(2, "0")}`;
-  const dots = card.querySelector(".slide-dots");
-  dots.hidden = post.slides.length < 2;
-  dots.innerHTML = post.slides.map((item, dotIndex) => `<button class="slide-dot ${dotIndex === safeIndex ? "is-active" : ""}" type="button" aria-label="Ir para slide ${dotIndex + 1}: ${escapeHtml(item[1])}" aria-pressed="${dotIndex === safeIndex}"></button>`).join("");
-  dots.querySelectorAll(".slide-dot").forEach((dot, dotIndex) => dot.addEventListener("click", () => setSlide(card, dotIndex)));
-  card.dataset.slide = String(safeIndex);
-}
+  function renderTabs(activeId) {
+    const box = $("#month-tabs");
+    box.innerHTML = MONTHS.map((m) => {
+      const n = m.posts.length;
+      return `<button class="tab" role="tab" type="button" data-month="${m.id}" aria-selected="${m.id === activeId}" tabindex="${m.id === activeId ? 0 : -1}" aria-controls="post-list">${esc(m.name)} <small>${pad(n)} ${n === 1 ? "post" : "posts"}</small></button>`;
+    }).join("");
+    box.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => showMonth(tab.dataset.month, true));
+      tab.addEventListener("keydown", (e) => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const tabs = [...box.querySelectorAll(".tab")];
+        const next = tabs[(tabs.indexOf(tab) + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus(); next.click();
+      });
+    });
+  }
 
-function mountMonth(month) {
-  const root = document.getElementById(`posts-${month}`);
-  root.replaceChildren(...posts[month].map(renderPost));
-  root.querySelectorAll(".post-card").forEach((card) => {
-    setSlide(card, 0);
-    card.querySelector(".prev").addEventListener("click", () => setSlide(card, Number(card.dataset.slide) - 1));
-    card.querySelector(".next").addEventListener("click", () => setSlide(card, Number(card.dataset.slide) + 1));
-    card.querySelector(".copy-button").addEventListener("click", async (event) => {
-      const button = event.currentTarget;
-      try {
-        await navigator.clipboard.writeText(card._post.caption);
-        button.textContent = "COPIED";
-        showToast("Caption copied to clipboard");
-      } catch {
-        const helper = document.createElement("textarea");
-        helper.value = card._post.caption;
-        helper.style.position = "fixed";
-        helper.style.opacity = "0";
-        document.body.append(helper);
-        helper.select();
-        document.execCommand("copy");
-        helper.remove();
-        button.textContent = "COPIED";
-        showToast("Caption copied to clipboard");
+  function setHeroTitle(text) {
+    const h = $("#hero-title");
+    h.setAttribute("aria-label", text);
+    h.innerHTML = [...text].map((c) => c === " " ? " " : `<span class="ch" aria-hidden="true">${esc(c)}</span>`).join("");
+    if (hasGsap()) gsap.from(h.querySelectorAll(".ch"), { yPercent: 70, opacity: 0, duration: .55, ease: "power3.out", stagger: .025 });
+  }
+
+  let current = null;
+  function showMonth(id, fromUser) {
+    const m = MONTHS.find((x) => x.id === id);
+    if (!m) return;
+    current = m;
+    document.title = `D&P Social Review — ${monthLabel(m)}`;
+    if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
+    document.querySelectorAll(".tab").forEach((t) => {
+      const on = t.dataset.month === id;
+      t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+    });
+    setHeroTitle(monthLabel(m));
+    const n = m.posts.length;
+    $("#month-kicker").textContent = `${monthLabel(m)} · ${pad(n)} ${n === 1 ? "post" : "posts"}`;
+    $("#month-headline").textContent = m.headline || "";
+    const ch = $("#hero-char");
+    const src = `assets/brand/${m.character || "bear"}.webp`;
+    if (!ch.src.endsWith(src)) {
+      ch.src = src;
+      if (hasGsap()) gsap.fromTo(ch, { y: 40, opacity: 0, rotate: -4 }, { y: 0, opacity: 1, rotate: 0, duration: .7, ease: "back.out(1.6)" });
+    }
+    const list = $("#post-list");
+    list.replaceChildren(...m.posts.map((p) => renderPost(m, p)));
+    if (hasGsap()) {
+      gsap.from(list.children, { y: 40, opacity: 0, duration: .6, ease: "power2.out", stagger: .08, clearProps: "transform,opacity" });
+      window.ScrollTrigger && ScrollTrigger.refresh();
+    }
+    requestAnimationFrame(() => list.querySelectorAll("textarea.field").forEach(autosize));
+    if (fromUser) scrollToEl($("#posts"));
+  }
+
+  function scrollToEl(el) {
+    const y = el.getBoundingClientRect().top + scrollY - 90;
+    if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1.1 });
+    else scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
+  }
+
+  /* ---------- posts ---------- */
+  function captionOf(m, post) {
+    const src = post.captionFrom ? m.posts.find((p) => p.id === post.captionFrom) : post;
+    return { caption: src.caption || "", hashtags: src.hashtags || "" };
+  }
+  function autosize(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
+
+  const NETWORKS = [
+    ["instagram", "Instagram", () => "https://www.instagram.com/"],
+    ["facebook", "Facebook", () => "https://www.facebook.com/"],
+    ["x", "X", (text) => `https://x.com/intent/post?text=${encodeURIComponent(text)}`],
+    ["linkedin", "LinkedIn", (text) => `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`],
+  ];
+  const canShareFiles = (() => {
+    try { return !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })); }
+    catch { return false; }
+  })();
+
+  function renderPost(m, post) {
+    const multi = post.slides.length > 1;
+    const st = load(post.id);
+    const orig = captionOf(m, post);
+    const el = document.createElement("article");
+    el.className = "post";
+    el.id = `post-${post.id}`;
+    el.dataset.status = st.status || "";
+    const [f0, a0] = post.slides[0];
+
+    el.innerHTML = `
+      <div class="art"><div class="art__inner">
+        <div class="stage">
+          <div class="holder">
+            <div class="holder__frame">
+              <a href="${full(m, f0)}" target="_blank" rel="noopener" data-open><img src="${view(f0)}" alt="${esc(a0)}" width="1080" height="1440" decoding="async"></a>
+            </div>
+            ${multi ? `<button class="arrow arrow--prev" type="button" aria-label="Previous slide"><svg><use href="#ic-prev"/></svg></button>
+            <button class="arrow arrow--next" type="button" aria-label="Next slide"><svg><use href="#ic-next"/></svg></button>` : ""}
+          </div>
+        </div>
+        ${multi ? `<div class="count" aria-live="polite">${pad(1)} / ${pad(post.slides.length)}</div>
+        <ul class="thumbs" style="--n:${post.slides.length}">${post.slides.map(([f, a], i) => `<li><button class="thumb" type="button" data-i="${i}" aria-label="Slide ${i + 1}: ${esc(a)}" aria-current="${i === 0}"><img src="${thumb(f)}" alt="" loading="lazy" width="240" height="320"></button></li>`).join("")}</ul>` : ""}
+        <div class="downloads">
+          <a class="btn btn--acid" data-dl-slide href="${full(m, f0)}" download>${multi ? "Download this slide" : "Download artwork"}</a>
+          ${multi && post.zip ? `<a class="btn" href="assets/downloads/${post.zip}" download>Download carousel · ${post.slides.length} slides</a>` : ""}
+        </div>
+      </div></div>
+
+      <div class="copy">
+        <div>
+          <p class="label copy__date">${esc(post.date)} · ${multi ? `Carousel · ${post.slides.length} slides` : "Single post"}</p>
+          <h3 class="copy__title">${esc(post.title)}</h3>
+          ${post.subtitle ? `<p class="copy__sub">${esc(post.subtitle)}</p>` : ""}
+        </div>
+
+        <div class="block">
+          <div class="block__head"><p class="label block__title">Review status</p></div>
+          <div class="status" role="group" aria-label="Review status">
+            <button type="button" data-v="approved" aria-pressed="${st.status === "approved"}">Approved</button>
+            <button type="button" data-v="adjust" aria-pressed="${st.status === "adjust"}">Needs adjustments</button>
+            <button type="button" data-v="published" aria-pressed="${st.status === "published"}">Published</button>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block__head"><label class="label block__title" for="cap-${post.id}">Caption · editable</label><button class="reset" type="button" data-reset="caption">Restore original</button></div>
+          <textarea class="field" id="cap-${post.id}" data-f="caption" rows="4" spellcheck="true"></textarea>
+          <div class="block__head" style="margin-top:20px"><label class="label block__title" for="tag-${post.id}">Hashtags · editable</label><button class="reset" type="button" data-reset="hashtags">Restore original</button></div>
+          <textarea class="field field--tags" id="tag-${post.id}" data-f="hashtags" rows="1" placeholder="No hashtags on this post. Add some here."></textarea>
+          <div class="field__row">
+            <button class="btn btn--acid" type="button" data-copy="all">Copy caption + hashtags</button>
+            <button class="btn btn--plain" type="button" data-copy="caption">Copy caption</button>
+            <button class="btn btn--plain" type="button" data-copy="hashtags">Copy hashtags</button>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block__head"><p class="label block__title">Publish</p><span class="block__note">Copies the caption, downloads the art and opens the composer.</span></div>
+          <div class="share">
+            ${NETWORKS.map(([k, n]) => `<button class="btn" type="button" data-net="${k}"><svg aria-hidden="true"><use href="#ic-${k}"/></svg>${n}</button>`).join("")}
+            ${canShareFiles ? `<button class="btn btn--acid btn--plain" type="button" data-net="native">Share with images…</button>` : ""}
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block__head"><p class="label block__title">Notes &amp; adjustments</p><span class="badge" data-count></span></div>
+          <form class="newticket">
+            <textarea class="field" id="nt-${post.id}" aria-label="New note or adjustment" placeholder="Write a note or an adjustment for this post…"></textarea>
+            <div><button class="btn btn--sm" type="submit">Add ticket</button></div>
+          </form>
+          <div class="tickets"></div>
+        </div>
+      </div>`;
+
+    /* --- slides --- */
+    let idx = 0;
+    const img = $(".holder__frame img", el);
+    const open = $("[data-open]", el);
+    const dl = $("[data-dl-slide]", el);
+    function go(i) {
+      const n = post.slides.length;
+      idx = (i + n) % n;
+      const [f, a] = post.slides[idx];
+      const swap = () => { img.src = view(f); img.alt = a; };
+      if (hasGsap()) gsap.to(img, { opacity: 0, duration: .14, onComplete: () => { swap(); gsap.to(img, { opacity: 1, duration: .22 }); } });
+      else swap();
+      open.href = full(m, f); dl.href = full(m, f);
+      const c = $(".count", el); if (c) c.textContent = `${pad(idx + 1)} / ${pad(n)}`;
+      el.querySelectorAll(".thumb").forEach((t, j) => t.setAttribute("aria-current", j === idx));
+      if (post.slides[idx + 1]) new Image().src = view(post.slides[idx + 1][0]);
+    }
+    if (multi) {
+      $(".arrow--prev", el).addEventListener("click", () => go(idx - 1));
+      $(".arrow--next", el).addEventListener("click", () => go(idx + 1));
+      el.querySelectorAll(".thumb").forEach((t) => t.addEventListener("click", () => go(+t.dataset.i)));
+      $(".art", el).addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); }
+      });
+    }
+
+    /* --- status --- */
+    el.querySelectorAll(".status button").forEach((b) => b.addEventListener("click", () => {
+      const s = load(post.id);
+      s.status = s.status === b.dataset.v ? "" : b.dataset.v;
+      save(post.id, s);
+      el.dataset.status = s.status;
+      el.querySelectorAll(".status button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === s.status));
+      toast(s.status ? `Marked as ${b.textContent.toLowerCase()}` : "Status cleared", 1600);
+    }));
+
+    /* --- caption fields --- */
+    const fields = {};
+    el.querySelectorAll("textarea[data-f]").forEach((t) => {
+      const k = t.dataset.f;
+      fields[k] = t;
+      t.value = typeof st[k] === "string" ? st[k] : orig[k];
+      t.addEventListener("input", () => {
+        autosize(t);
+        const s = load(post.id); s[k] = t.value; save(post.id, s);
+      });
+    });
+    el.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.reset;
+      fields[k].value = orig[k]; autosize(fields[k]);
+      const s = load(post.id); delete s[k]; save(post.id, s);
+      toast("Original text restored", 1600);
+    }));
+    const fullText = () => [fields.caption.value.trim(), fields.hashtags.value.trim()].filter(Boolean).join("\n\n");
+    el.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+      const k = b.dataset.copy;
+      const text = k === "all" ? fullText() : fields[k].value.trim();
+      if (!text) return toast("Nothing to copy", 1400);
+      await copyText(text);
+      toast(k === "hashtags" ? "Hashtags copied" : k === "caption" ? "Caption copied" : "Caption and hashtags copied", 1600);
+    }));
+
+    /* --- publish --- */
+    const artFiles = () => post.slides.map(([f]) => full(m, f));
+    el.querySelectorAll("[data-net]").forEach((b) => b.addEventListener("click", async () => {
+      const net = b.dataset.net;
+      const text = fullText();
+      if (net === "native") {
+        try {
+          const files = await Promise.all(artFiles().map(async (u) => {
+            const blob = await (await fetch(u)).blob();
+            return new File([blob], u.split("/").pop(), { type: blob.type });
+          }));
+          await navigator.share({ files, text });
+        } catch (e) { if (e && e.name !== "AbortError") toast("Sharing was not available here. Use the network buttons instead."); }
+        return;
       }
-      window.setTimeout(() => { button.textContent = "COPY CAPTION"; }, 1700);
-    });
-  });
-}
+      const [, name, url] = NETWORKS.find(([k]) => k === net);
+      const win = window.open(url(text), "_blank", "noopener");
+      await copyText(text);
+      if (multi && post.zip) download(`assets/downloads/${post.zip}`);
+      else download(artFiles()[0]);
+      toast(`${name}: caption copied and ${multi ? "carousel zip" : "artwork"} downloaded. Paste the caption and attach the ${multi ? "slides" : "image"} in the composer.`, 5200);
+      if (!win) toast(`Caption copied and art downloaded. Your browser blocked the ${name} tab; allow pop-ups for this page.`, 5200);
+    }));
 
-let toastTimer;
-function showToast(message) {
-  const toast = document.querySelector(".toast");
-  toast.textContent = message;
-  toast.classList.add("is-visible");
-  clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 1700);
-}
-
-document.querySelectorAll(".month-tab").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".month-tab").forEach((item) => {
-      const active = item === tab;
-      item.classList.toggle("is-active", active);
-      item.setAttribute("aria-selected", String(active));
-      item.tabIndex = active ? 0 : -1;
+    /* --- tickets --- */
+    const tList = $(".tickets", el);
+    const count = $("[data-count]", el);
+    function drawTickets() {
+      const s = load(post.id);
+      const t = s.tickets || [];
+      const open = t.filter((x) => !x.done).length;
+      count.textContent = t.length ? `${open} open · ${t.length - open} resolved` : "";
+      if (!t.length) { tList.innerHTML = `<p class="empty">No notes yet.</p>`; return; }
+      tList.innerHTML = t.map((x, i) => `
+        <div class="ticket${x.done ? " is-done" : ""}">
+          <input type="checkbox" ${x.done ? "checked" : ""} data-i="${i}" aria-label="Mark as resolved">
+          <div><p>${esc(x.text)}</p><small>${esc(x.at)}${x.done ? " · resolved" : ""}</small></div>
+          <button class="ticket__del" type="button" data-del="${i}" aria-label="Delete ticket">×</button>
+        </div>`).join("");
+      tList.querySelectorAll("input").forEach((c) => c.addEventListener("change", () => {
+        const s2 = load(post.id); s2.tickets[+c.dataset.i].done = c.checked; save(post.id, s2); drawTickets();
+      }));
+      tList.querySelectorAll("[data-del]").forEach((d) => d.addEventListener("click", () => {
+        if (!confirm("Delete this ticket?")) return;
+        const s2 = load(post.id); s2.tickets.splice(+d.dataset.del, 1); save(post.id, s2); drawTickets();
+      }));
+    }
+    const form = $(".newticket", el);
+    const nt = $("textarea", form);
+    nt.addEventListener("input", () => autosize(nt));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = nt.value.trim();
+      if (!text) return nt.focus();
+      const s = load(post.id);
+      s.tickets = s.tickets || [];
+      s.tickets.unshift({ text, done: false, at: new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date()) });
+      save(post.id, s);
+      nt.value = ""; autosize(nt);
+      drawTickets();
     });
-    document.querySelectorAll(".month-section").forEach((section) => {
-      const active = section.id === `month-${tab.dataset.month}`;
-      section.hidden = !active;
-      section.classList.toggle("is-active", active);
-    });
-    document.getElementById(`month-${tab.dataset.month}`).scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  tab.addEventListener("keydown", (event) => {
-    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-    event.preventDefault();
-    const tabs = [...document.querySelectorAll(".month-tab")];
-    const next = tabs[(tabs.indexOf(tab) + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-    next.focus();
-    next.click();
-  });
-});
+    nt.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) form.requestSubmit(); });
+    drawTickets();
+    return el;
+  }
 
-mountMonth("november");
-mountMonth("december");
+  /* ---------- boot ---------- */
+  function boot() {
+    if (!MONTHS.length) return;
+    const first = pickInitial();
+    renderTabs(first);
+    showMonth(first, false);
+    addEventListener("hashchange", () => {
+      const id = location.hash.replace("#", "");
+      if (current && id !== current.id && MONTHS.some((m) => m.id === id)) showMonth(id, true);
+    });
+    addEventListener("resize", () => document.querySelectorAll("textarea.field").forEach(autosize));
+    document.fonts && document.fonts.ready.then(() => document.querySelectorAll("textarea.field").forEach(autosize));
+
+    if (!reduced && window.Lenis) {
+      const lenis = new Lenis({ lerp: .11, smoothWheel: true });
+      window.__lenis = lenis;
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+        lenis.on("scroll", ScrollTrigger.update);
+        gsap.ticker.add((t) => lenis.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+        gsap.to("#hero-char", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+      } else {
+        const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
+      }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
