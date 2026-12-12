@@ -12,10 +12,10 @@
   <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/bigshoulders-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261212d">
+  <link rel="stylesheet" href="styles.css?v=20261213a">
 </head>
 <body>
-<a class="skip" href="#posts">Skip to posts</a>
+<a class="skip" href="#posts" data-i18n="skip">Skip to posts</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="ic-x" viewBox="220 0.25 30 30"><path d="M238.93,21.26h1.41l-9.13-12.07h-1.52l9.24,12.07ZM239.82,7.75h2.55l-5.59,6.37,6.53,8.63h-5.13l-4.01-5.25-4.59,5.25h-2.55l5.92-6.81-6.25-8.19h5.25l3.62,4.79,4.25-4.79Z"/>  </symbol>
@@ -32,8 +32,13 @@
     <a class="nav__logo" href="https://dpshow.com" target="_blank" rel="noopener" aria-label="The Dog &amp; Pony Show">
       <img src="assets/brand/dp-logo.svg" alt="Dog &amp; Pony" width="260" height="26">
     </a>
-    <span class="nav__label">Social review</span>
-    <div class="sync" id="sync"></div>
+    <span class="nav__label" data-i18n="nav.label">Social review</span>
+    <div class="nav__tools">
+      <div class="lang" role="group" data-i18n-aria="lang.group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button><button type="button" data-lang="pt" aria-pressed="false" lang="pt-BR">PT</button>
+      </div>
+      <div class="sync" id="sync"></div>
+    </div>
   </div>
 </header>
 
@@ -41,10 +46,10 @@
   <section class="hero">
     <div class="wrap hero__row">
       <div class="hero__copy">
-        <p class="eyebrow">The Dog &amp; Pony Show <span>/</span> Social media</p>
+        <p class="eyebrow" data-i18n-html="eyebrow">The Dog &amp; Pony Show <span>/</span> Social media</p>
         <h1 class="hero__title" id="hero-title" aria-live="polite">November 2026</h1>
-        <p class="hero__lede" id="hero-lede">Every post, every slide, and the words that bring it all together.</p>
-        <nav class="months" aria-label="Choose a month">
+        <p class="hero__lede" id="hero-lede" data-i18n="hero.lede">Every post, every slide, and the words that bring it all together.</p>
+        <nav class="months" aria-label="Choose a month" data-i18n-aria="months.aria">
           <div class="months__tabs" role="tablist" id="month-tabs"></div>
         </nav>
       </div>
@@ -75,27 +80,21 @@
         <li><a href="mailto:hello@dpshow.com" aria-label="Email"><svg><use href="#ic-mail"/></svg></a></li>
       </ul>
       <p class="foot__copy">© 2026 The Dog &amp; Pony Show · Silicon Valley, CA</p>
-      <p class="foot__joke">No dogs or ponies were harmed in the making of this website. We can’t speak for the monkey.</p>
+      <p class="foot__joke" data-i18n="foot.joke">No dogs or ponies were harmed in the making of this website. We can’t speak for the monkey.</p>
     </div>
   </div>
 </footer>
 
-<dialog class="ghd" id="gh-dialog" aria-labelledby="gh-title">
-  <form id="gh-form" method="dialog">
-    <h2 class="ghd__title" id="gh-title">Share notes with the team</h2>
-    <p>Status, caption edits and notes are saved as issues in the private GitHub repo <a href="https://github.com/dpshow/socialmedia-review/issues" target="_blank" rel="noopener">dpshow/socialmedia-review</a>, so everyone sees the same thing. You only do this once per browser.</p>
-    <ol>
-      <li>Make sure you have write access to that repo (ask Felipe).</li>
-      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a>. Resource owner: <b>dpshow</b>. Repository access: only <b>dpshow/socialmedia-review</b>. Permissions: <b>Issues → Read and write</b>. Nothing else.</li>
-      <li>Paste the token below.</li>
-    </ol>
-    <label class="label ghd__label" for="gh-token">GitHub token</label>
-    <input class="field ghd__input" id="gh-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-    <p class="ghd__fine">The token stays in this browser only and is sent only to api.github.com. Disconnect any time from the header.</p>
-    <p class="ghd__error" id="gh-error" role="alert"></p>
+<dialog class="ghd" id="signin" aria-labelledby="signin-title">
+  <form id="signin-form" method="dialog">
+    <h2 class="ghd__title" id="signin-title" data-i18n="dlg.title">Sign in to share notes</h2>
+    <p data-i18n-html="dlg.body"></p>
+    <label class="label ghd__label" for="signin-email" data-i18n="dlg.email">E-mail</label>
+    <input class="field ghd__input" id="signin-email" type="email" autocomplete="email" spellcheck="false" placeholder="name@dpshow.com">
+    <p class="ghd__error" id="signin-msg" role="status"></p>
     <div class="ghd__actions">
-      <button class="btn btn--plain" type="submit" value="cancel" formnovalidate>Cancel</button>
-      <button class="btn btn--acid" type="submit" value="connect">Connect</button>
+      <button class="btn btn--plain" type="submit" value="cancel" formnovalidate data-i18n="dlg.cancel">Cancel</button>
+      <button class="btn btn--acid" type="submit" value="send" data-i18n="dlg.send">Send me a link</button>
     </div>
   </form>
 </dialog>
@@ -105,8 +104,10 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
-<script src="posts.js?v=20261212c" defer></script>
-<script src="review-store.js?v=20261212c" defer></script>
-<script src="app.js?v=20261212c" defer></script>
+<script src="i18n.js?v=20261213a" defer></script>
+<script src="posts.js?v=20261213a" defer></script>
+<script src="posts-pt.js?v=20261213a" defer></script>
+<script src="review-store.js?v=20261213a" defer></script>
+<script src="app.js?v=20261213a" defer></script>
 </body>
 </html>
