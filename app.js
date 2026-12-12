@@ -51,11 +51,12 @@ const posts = {
       subtitle: "AI-YAY-YAY! Apparently, the magic needs a little work.",
       slides: [
         ["PostSurvey.jpg", "AI-YAY-YAY — abertura"],
-        ["PostSurvey01.png", "Generic output — 59%"],
-        ["PostSurvey02.png", "Hard to edit — 53%"],
-        ["PostSurvey03.png", "Off-brand — 47%"],
-        ["PostSurvey04.png", "Prompting — 24%"],
-        ["PostSurvey05.png", "Attack of the clones"],
+        ["PostSurvey01.png", "AI-YAY-YAY! — survey results"],
+        ["PostSurvey02.png", "Attack of the clones"],
+        ["PostSurvey03.png", "Editable-ish"],
+        ["PostSurvey04.png", "Fifty shades of off-brand"],
+        ["PostSurvey05.png", "Prompt and circumstance"],
+        ["PostSurvey06.png", "Generating is easy. Finishing is the real trick."],
       ],
       caption: `AI-YAY-YAY! Apparently, the magic needs a little work.\n\nWe asked our clients what frustrates them most about AI-generated creative. The results?\n\n🎪 59% – The output looks too generic. Apparently, originality isn't always on the menu.\n\n🎪 53% – Assets are hard to edit. Some are beautifully editable. Others require a little creative surgery.\n\n🎪 47% – Creative drifts off-brand. Close enough might work for horseshoes, but not for brand guidelines.\n\n🎪 24% – Too much prompting. Surprisingly, the least of these four frustrations!\n\nAI has come a long way. It can generate impressive visuals, create editable graphics and even learn your brand. But getting it to do all three consistently? That's where the real juggling act begins.\n\nThe challenge is no longer simply generating creative. It's making it distinctive, consistently on-brand, easily editable and ready for real-world use.\n\nAt Dog & Pony, we're combining AI's impressive new tricks with decades of creative expertise to bridge the gap between generated and genuinely finished.\n\nAI is a talented performer. It still needs a ringmaster.\n\nStart the show at dpshow.com.\n\n#SameCircusNewTricks #TheDogAndPonyShow #HumanPlusAI`,
       tags: ["5 SLIDES", "SURVEY", "59 / 53 / 47 / 24"],
@@ -96,8 +97,8 @@ const singleSurveyPost = {
   tags: ["SINGLE POST", "SURVEY", "59 / 53 / 47 / 24"],
 };
 surveyPost.slides = surveyPost.slides.slice(1);
-surveyPost.subtitle = "Carousel post · five slides on the frustrations clients shared about AI-generated creative.";
-surveyPost.tags = ["5 SLIDES", "SURVEY", "59 / 53 / 47 / 24"];
+surveyPost.subtitle = "Carousel post · six slides on the frustrations clients shared about AI-generated creative.";
+surveyPost.tags = ["6 SLIDES", "SURVEY", "59 / 53 / 47 / 24"];
 posts.december.splice(posts.december.indexOf(surveyPost), 0, singleSurveyPost);
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
