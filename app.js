@@ -34,12 +34,15 @@ const posts = {
       title: "Abstract: The Great Dismantling",
       subtitle: "Making the Abstract Anything But.",
       slides: [
-        ["PostProjectHighlight_PostProjectHighlight01.jpg", "Project Highlight — capa"],
-        ["PostProjectHighlight_PostProjectHighlight02.jpg", "Serious research. Seriously good-looking."],
-        ["PostProjectHighlight_PostProjectHighlight03.jpg", "A proper entrance for your research"],
+        ["PostProjectHighlight01.png", "Project Highlight — cover"],
+        ["PostProjectHighlight02.png", "An opening that sets the stage"],
+        ["PostProjectHighlight03.png", "Serious research. Seriously good-looking."],
+        ["PostProjectHighlight04.png", "Custom infographics and bold statistical callouts"],
+        ["PostProjectHighlight05.png", "Seven sectors. One cohesive system."],
+        ["PostProjectHighlight06.png", "From concept to launch-ready in under four weeks"],
       ],
       caption: `Making the Abstract Anything But.\n\n50 states. Seven sectors. A year’s worth of research. A 41-page report packed with enough data to make a spreadsheet nervous.\n\nOur friends at Abstract had done the heavy lifting on the research. Our job was to make it as compelling visually as it was intellectually.\n\nArmed with a basic set of brand guidelines, samples of existing creative and plenty of creative freedom, we set out to establish a distinctive look and feel for the report, extending Abstract’s visual identity in new ways while staying true to their brand.\n\nFrom a conceptual cover that sets the stage to custom infographics, bold statistical callouts, branded photography and sector summaries cleverly built around Abstract’s logo, every design decision was made to help readers navigate, digest and connect with the information.\n\nThe result? A cohesive, visually engaging publication that brings clarity to complexity. From initial creative concepts to launch-ready in under four weeks, holidays included.\n\nA standing ovation for the Abstract team for their trust, collaboration and the opportunity to do what we do best.\n\nMaking the complex compelling. Now that’s our kind of act.\n\nReady to give your research a proper entrance? Start the show at dpshow.com. #TheDogAndPonyShow`,
-      tags: ["3 SLIDES", "PROJECT HIGHLIGHT", "ABSTRACT"],
+      tags: ["6 SLIDES", "PROJECT HIGHLIGHT", "ABSTRACT"],
     },
     {
       id: "survey",
@@ -101,6 +104,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
 
 function renderPost(post) {
   const slide = post.slides[0];
+  const carouselZip = post.id === "abstract" ? "assets/downloads/abstract-carousel.zip" : `assets/downloads/${post.id}.zip`;
   const card = document.createElement("article");
   card.className = "post-card";
   card.dataset.post = post.id;
@@ -116,7 +120,7 @@ function renderPost(post) {
       <div class="art-controls">
         <div class="slide-dots" role="group" aria-label="Selecionar slide"></div>
         <span class="slide-count" ${post.slides.length < 2 ? "hidden" : ""}>01 / ${String(post.slides.length).padStart(2, "0")}</span>
-        <a class="image-link" href="${asset(slide[0])}" download>DOWNLOAD SLIDE</a><a class="image-link download-carousel" href="assets/downloads/${post.id}.zip" download ${post.slides.length < 2 ? "hidden" : ""}>DOWNLOAD CAROUSEL</a>
+        <a class="image-link" href="${asset(slide[0])}" download>DOWNLOAD SLIDE</a><a class="image-link download-carousel" href="${carouselZip}" download ${post.slides.length < 2 ? "hidden" : ""}>DOWNLOAD CAROUSEL</a>
       </div>
     </div>
     <div class="post-copy">
