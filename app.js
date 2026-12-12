@@ -34,12 +34,15 @@ const posts = {
       title: "Abstract: The Great Dismantling",
       subtitle: "Making the Abstract Anything But.",
       slides: [
-        ["PostProjectHighlight_PostProjectHighlight01.jpg", "Project Highlight — capa"],
-        ["PostProjectHighlight_PostProjectHighlight02.jpg", "Serious research. Seriously good-looking."],
-        ["PostProjectHighlight_PostProjectHighlight03.jpg", "A proper entrance for your research"],
+        ["PostProjectHighlight01.png", "Project Highlight — cover"],
+        ["PostProjectHighlight02.png", "An opening that sets the stage"],
+        ["PostProjectHighlight03.png", "Serious research. Seriously good-looking."],
+        ["PostProjectHighlight04.png", "Custom infographics and bold statistical callouts"],
+        ["PostProjectHighlight05.png", "Seven sectors. One cohesive system."],
+        ["PostProjectHighlight06.png", "From concept to launch-ready in under four weeks"],
       ],
       caption: `Making the Abstract Anything But.\n\n50 states. Seven sectors. A year’s worth of research. A 41-page report packed with enough data to make a spreadsheet nervous.\n\nOur friends at Abstract had done the heavy lifting on the research. Our job was to make it as compelling visually as it was intellectually.\n\nArmed with a basic set of brand guidelines, samples of existing creative and plenty of creative freedom, we set out to establish a distinctive look and feel for the report, extending Abstract’s visual identity in new ways while staying true to their brand.\n\nFrom a conceptual cover that sets the stage to custom infographics, bold statistical callouts, branded photography and sector summaries cleverly built around Abstract’s logo, every design decision was made to help readers navigate, digest and connect with the information.\n\nThe result? A cohesive, visually engaging publication that brings clarity to complexity. From initial creative concepts to launch-ready in under four weeks, holidays included.\n\nA standing ovation for the Abstract team for their trust, collaboration and the opportunity to do what we do best.\n\nMaking the complex compelling. Now that’s our kind of act.\n\nReady to give your research a proper entrance? Start the show at dpshow.com. #TheDogAndPonyShow`,
-      tags: ["3 SLIDES", "PROJECT HIGHLIGHT", "ABSTRACT"],
+      tags: ["6 SLIDES", "PROJECT HIGHLIGHT", "ABSTRACT"],
     },
     {
       id: "survey",
@@ -48,11 +51,12 @@ const posts = {
       subtitle: "AI-YAY-YAY! Apparently, the magic needs a little work.",
       slides: [
         ["PostSurvey.jpg", "AI-YAY-YAY — abertura"],
-        ["PostSurvey01.png", "Generic output — 59%"],
-        ["PostSurvey02.png", "Hard to edit — 53%"],
-        ["PostSurvey03.png", "Off-brand — 47%"],
-        ["PostSurvey04.png", "Prompting — 24%"],
-        ["PostSurvey05.png", "Attack of the clones"],
+        ["PostSurvey01.png", "AI-YAY-YAY! — survey results"],
+        ["PostSurvey02.png", "Attack of the clones"],
+        ["PostSurvey03.png", "Editable-ish"],
+        ["PostSurvey04.png", "Fifty shades of off-brand"],
+        ["PostSurvey05.png", "Prompt and circumstance"],
+        ["PostSurvey06.png", "Generating is easy. Finishing is the real trick."],
       ],
       caption: `AI-YAY-YAY! Apparently, the magic needs a little work.\n\nWe asked our clients what frustrates them most about AI-generated creative. The results?\n\n🎪 59% – The output looks too generic. Apparently, originality isn't always on the menu.\n\n🎪 53% – Assets are hard to edit. Some are beautifully editable. Others require a little creative surgery.\n\n🎪 47% – Creative drifts off-brand. Close enough might work for horseshoes, but not for brand guidelines.\n\n🎪 24% – Too much prompting. Surprisingly, the least of these four frustrations!\n\nAI has come a long way. It can generate impressive visuals, create editable graphics and even learn your brand. But getting it to do all three consistently? That's where the real juggling act begins.\n\nThe challenge is no longer simply generating creative. It's making it distinctive, consistently on-brand, easily editable and ready for real-world use.\n\nAt Dog & Pony, we're combining AI's impressive new tricks with decades of creative expertise to bridge the gap between generated and genuinely finished.\n\nAI is a talented performer. It still needs a ringmaster.\n\nStart the show at dpshow.com.\n\n#SameCircusNewTricks #TheDogAndPonyShow #HumanPlusAI`,
       tags: ["5 SLIDES", "SURVEY", "59 / 53 / 47 / 24"],
@@ -93,14 +97,15 @@ const singleSurveyPost = {
   tags: ["SINGLE POST", "SURVEY", "59 / 53 / 47 / 24"],
 };
 surveyPost.slides = surveyPost.slides.slice(1);
-surveyPost.subtitle = "Carousel post · five slides on the frustrations clients shared about AI-generated creative.";
-surveyPost.tags = ["5 SLIDES", "SURVEY", "59 / 53 / 47 / 24"];
+surveyPost.subtitle = "Carousel post · six slides on the frustrations clients shared about AI-generated creative.";
+surveyPost.tags = ["6 SLIDES", "SURVEY", "59 / 53 / 47 / 24"];
 posts.december.splice(posts.december.indexOf(surveyPost), 0, singleSurveyPost);
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 
 function renderPost(post) {
   const slide = post.slides[0];
+  const carouselZip = post.id === "abstract" ? "assets/downloads/abstract-carousel.zip" : `assets/downloads/${post.id}.zip`;
   const card = document.createElement("article");
   card.className = "post-card";
   card.dataset.post = post.id;
@@ -116,7 +121,7 @@ function renderPost(post) {
       <div class="art-controls">
         <div class="slide-dots" role="group" aria-label="Selecionar slide"></div>
         <span class="slide-count" ${post.slides.length < 2 ? "hidden" : ""}>01 / ${String(post.slides.length).padStart(2, "0")}</span>
-        <a class="image-link" href="${asset(slide[0])}" download>DOWNLOAD SLIDE</a><a class="image-link download-carousel" href="assets/downloads/${post.id}.zip" download ${post.slides.length < 2 ? "hidden" : ""}>DOWNLOAD CAROUSEL</a>
+        <a class="image-link" href="${asset(slide[0])}" download>DOWNLOAD SLIDE</a><a class="image-link download-carousel" href="${carouselZip}" download ${post.slides.length < 2 ? "hidden" : ""}>DOWNLOAD CAROUSEL</a>
       </div>
     </div>
     <div class="post-copy">

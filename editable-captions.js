@@ -20,7 +20,9 @@
     if (hashtagMatch && !hashtagValue) { hashtagValue = hashtags; bodyValue = bodyValue.replace(/\s*(#[\p{L}\p{N}_]+(?:\s+#[\p{L}\p{N}_]+)*)\s*$/u, "").trim(); }
     const bodyField = document.createElement("textarea"); bodyField.className = "caption-input"; bodyField.setAttribute("aria-label", "Caption text"); bodyField.value = bodyValue;
     const hashtagField = document.createElement("textarea"); hashtagField.className = "hashtags-input"; hashtagField.setAttribute("aria-label", "Hashtags"); hashtagField.value = hashtagValue;
-    const save = () => localStorage.setItem(key, JSON.stringify({caption: bodyField.value, hashtags: hashtagField.value}));
+    const save = () => { try { localStorage.setItem(key, JSON.stringify({caption: bodyField.value, hashtags: hashtagField.value})); } catch {} };
+    const autosize = (field) => { field.style.height = "auto"; field.style.height = field.scrollHeight + "px"; };
+    [bodyField, hashtagField].forEach((field) => { field.addEventListener("input", () => autosize(field)); requestAnimationFrame(() => autosize(field)); });
     bodyField.addEventListener("input", save); hashtagField.addEventListener("input", save);
     const heading = (label, buttonText, value, extraClass = "") => {
       const row = document.createElement("div"); row.className = "caption-top " + extraClass;
