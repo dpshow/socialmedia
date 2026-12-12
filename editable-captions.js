@@ -33,5 +33,25 @@
     const full = document.createElement("button"); full.className = "copy-button"; full.type = "button"; full.textContent = "COPY FULL CAPTION";
     full.addEventListener("click", () => copyValue([bodyField.value.trim(), hashtagField.value.trim()].filter(Boolean).join("\n\n"), full)); actions.append(full); shell.append(actions);
     const tags = card.querySelector(".post-tags"); if (tags) tags.remove();
+    const notesKey = "dp-socialmedia-notes-" + card.dataset.post;
+    let tickets = [];
+    try { tickets = JSON.parse(localStorage.getItem(notesKey) || "[]"); if (!Array.isArray(tickets)) tickets = []; } catch {}
+    const panel = document.createElement("section"); panel.className = "notes-panel"; panel.setAttribute("aria-label", "Notes and adjustments");
+    const headingRow = document.createElement("div"); headingRow.className = "notes-heading";
+    const title = document.createElement("span"); title.className = "notes-title"; title.textContent = "NOTES & ADJUSTMENTS";
+    const count = document.createElement("span"); count.className = "notes-count";
+    const newButton = document.createElement("button"); newButton.className = "notes-new"; newButton.type = "button"; newButton.textContent = "+ NEW TICKET";
+    const form = document.createElement("form"); form.className = "notes-form"; form.hidden = true;
+    const noteField = document.createElement("textarea"); noteField.className = "notes-input"; noteField.setAttribute("aria-label", "New adjustment or comment"); noteField.placeholder = "Add a comment or adjustment request…";
+    const formActions = document.createElement("div"); formActions.className = "notes-actions";
+    const cancelButton = document.createElement("button"); cancelButton.className = "notes-cancel"; cancelButton.type = "button"; cancelButton.textContent = "CANCEL";
+    const saveButton = document.createElement("button"); saveButton.className = "notes-submit"; saveButton.type = "submit"; saveButton.textContent = "CREATE TICKET";
+    formActions.append(cancelButton, saveButton); form.append(noteField, formActions);
+    const list = document.createElement("div"); list.className = "notes-list";
+    const persist = () => { try { localStorage.setItem(notesKey, JSON.stringify(tickets)); } catch {} };
+    const renderTickets = () => { count.textContent = tickets.filter(ticket => !ticket.done).length + " OPEN / " + tickets.length + " TOTAL"; list.replaceChildren(); if (!tickets.length) { const empty = document.createElement("p"); empty.className = "notes-empty"; empty.textContent = "No adjustment tickets yet."; list.append(empty); return; } tickets.forEach(ticket => { const row = document.createElement("div"); row.className = "note-ticket" + (ticket.done ? " is-done" : ""); const check = document.createElement("input"); check.type = "checkbox"; check.checked = Boolean(ticket.done); check.setAttribute("aria-label", "Mark adjustment complete"); check.addEventListener("change", () => { ticket.done = check.checked; persist(); renderTickets(); }); const body = document.createElement("div"); body.className = "note-ticket-body"; const text = document.createElement("p"); text.className = "note-text"; text.textContent = ticket.text; const meta = document.createElement("div"); meta.className = "note-meta"; const status = document.createElement("span"); status.className = "note-status"; status.textContent = ticket.done ? "DONE" : "OPEN"; const date = document.createElement("span"); date.className = "note-date"; date.textContent = ticket.createdAt; meta.append(status, date); body.append(text, meta); row.append(check, body); list.append(row); }); };
+    newButton.addEventListener("click", () => { form.hidden = false; noteField.focus(); }); cancelButton.addEventListener("click", () => { form.reset(); form.hidden = true; }); form.addEventListener("submit", event => { event.preventDefault(); const text = noteField.value.trim(); if (!text) { noteField.focus(); return; } tickets.unshift({ id: (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), text, done: false, createdAt: new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date()) }); persist(); renderTickets(); form.reset(); form.hidden = true; });
+    headingRow.append(title, count, newButton); panel.append(headingRow, form, list); shell.after(panel); renderTickets();
+
   });
 })();
