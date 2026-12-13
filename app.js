@@ -144,16 +144,7 @@
   }
   function autosize(el) { el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px"; }
 
-  const NETWORKS = [
-    ["instagram", "Instagram", () => "https://www.instagram.com/"],
-    ["facebook", "Facebook", () => "https://www.facebook.com/"],
-    ["x", "X", (text) => `https://x.com/intent/post?text=${encodeURIComponent(text)}`],
-    ["linkedin", "LinkedIn", (text) => `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`],
-  ];
-  const canShareFiles = (() => {
-    try { return !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })); }
-    catch { return false; }
-  })();
+  const NETWORKS = [["linkedin", "LinkedIn"], ["instagram", "Instagram"], ["x", "X"], ["facebook", "Facebook"]];
 
   /* a slide is [file, alt]; file null/"" = artwork not made yet */
   const hasArt = (s) => !!(s && s[0]);
@@ -232,10 +223,9 @@
         </div>
 
         <div class="block">
-          <div class="block__head"><p class="label block__title">${esc(t("publish.title"))}</p><span class="block__note">${esc(ready ? t("publish.note") : t("publish.waiting"))}</span></div>
-          <div class="share">
-            ${NETWORKS.map(([k, name]) => `<button class="btn" type="button" data-net="${k}" ${ready ? "" : "disabled"}><svg aria-hidden="true"><use href="#ic-${k}"/></svg>${name}</button>`).join("")}
-            ${canShareFiles && ready ? `<button class="btn btn--acid btn--plain" type="button" data-net="native">${esc(t("share.native"))}</button>` : ""}
+          <div class="block__head"><p class="label block__title">${esc(t("net.title"))}</p><span class="block__note">${esc(t("net.note"))}</span></div>
+          <div class="nets" role="group" aria-label="${esc(t("net.title"))}">
+            ${NETWORKS.map(([k, name]) => `<label class="net"><input type="checkbox" value="${k}" ${(st.networks || []).includes(k) ? "checked" : ""}><span class="net__icon" title="${name}"><svg aria-hidden="true"><use href="#ic-${k}"/></svg></span><span class="net__check" aria-hidden="true"></span><span class="sr">${name}</span></label>`).join("")}
           </div>
         </div>
 
@@ -343,28 +333,14 @@
       toast(k === "hashtags" ? t("toast.copiedTags") : k === "caption" ? t("toast.copiedCaption") : t("toast.copiedAll"), 1600);
     }));
 
-    /* --- publish --- */
-    const artFiles = () => slides.map(([f]) => full(m, f));
-    el.querySelectorAll("[data-net]").forEach((b) => b.addEventListener("click", async () => {
-      const net = b.dataset.net;
-      const text = fullText();
-      if (net === "native") {
-        try {
-          const files = await Promise.all(artFiles().map(async (u) => {
-            const blob = await (await fetch(u)).blob();
-            return new File([blob], u.split("/").pop(), { type: blob.type });
-          }));
-          await navigator.share({ files, text });
-        } catch (e) { if (e && e.name !== "AbortError") toast(t("share.fail")); }
-        return;
-      }
-      const [, name, url] = NETWORKS.find(([k]) => k === net);
-      const win = window.open(url(text), "_blank", "noopener");
-      await copyText(text);
-      if (multi && post.zip) download(`assets/downloads/${post.zip}`);
-      else download(artFiles()[0]);
-      toast(t(multi ? "share.doneMulti" : "share.doneSingle", { name }), 5200);
-      if (!win) toast(t("share.blocked", { name }), 5200);
+    /* --- networks --- */
+    const netBoxes = [...el.querySelectorAll(".nets input")];
+    const drawNets = (list) => netBoxes.forEach((x) => { x.checked = (list || []).includes(x.value); });
+    netBoxes.forEach((x) => x.addEventListener("change", async () => {
+      const before = S.get(post.id).networks;
+      const list = NETWORKS.map(([k]) => k).filter((k) => netBoxes.find((y) => y.value === k).checked);
+      try { await S.setNetworks(post.id, list); }
+      catch (e) { drawNets(before); fail(e); }
     }));
 
     /* --- tickets --- */
@@ -412,6 +388,7 @@
       if (id !== "*" && id !== post.id) return;
       const now = S.get(post.id);
       drawStatus(now.status);
+      drawNets(now.networks);
       drawTickets();
       Object.entries(fields).forEach(([k, ta]) => {
         if (document.activeElement === ta || dirty[k]) return;

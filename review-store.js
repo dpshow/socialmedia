@@ -77,10 +77,10 @@
       if (!user) {
         const s = read(LKEY(id), {});
         const t = (s.tickets || []).map((x, i) => ({ id: x.id || `l${i}`, text: x.text, done: !!x.done, by: "", at: x.at || "" }));
-        return { status: s.status || "", caption: s.caption, hashtags: s.hashtags, tickets: t };
+        return { status: s.status || "", networks: s.networks || [], caption: s.caption, hashtags: s.hashtags, tickets: t };
       }
       const p = posts[id] || {};
-      return { status: p.status || "", caption: p.caption, hashtags: p.hashtags, tickets: tickets[id] || [] };
+      return { status: p.status || "", networks: p.networks || [], caption: p.caption, hashtags: p.hashtags, tickets: tickets[id] || [] };
     },
 
     /* Called once on page load: finishes an e-mail-link sign-in if the URL is
@@ -130,6 +130,13 @@
       if (!user) { const s = read(LKEY(id), {}); s.status = v; write(LKEY(id), s); emit(id); return; }
       const { db, F } = fb;
       await F.setDoc(F.doc(db, "socialReviewPosts", id), { status: v, updatedBy: user, updatedAt: F.serverTimestamp() }, { merge: true });
+    },
+
+    /* list of network keys this post goes to */
+    async setNetworks(id, list) {
+      if (!user) { const s = read(LKEY(id), {}); s.networks = list; write(LKEY(id), s); emit(id); return; }
+      const { db, F } = fb;
+      await F.setDoc(F.doc(db, "socialReviewPosts", id), { networks: list, updatedBy: user, updatedAt: F.serverTimestamp() }, { merge: true });
     },
 
     /* v === null restores the original text */
