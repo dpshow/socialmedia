@@ -131,10 +131,13 @@ ul{margin:0;padding:0;list-style:none}
 
 /* the slides sit edge to edge, as the carousel reads when you swipe it */
 .thumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0;width:100%;max-width:max(300px,var(--artw));margin-top:18px;padding:0;
-  border:.5px solid var(--red-dark);border-radius:4px;overflow:hidden;background:var(--cream);box-shadow:4px 4px 0 0 var(--shadow-2)}
+  position:relative;border:0;border-radius:4px;overflow:hidden;background:transparent;box-shadow:4px 4px 0 0 var(--shadow-2)}
+/* hairline drawn ON TOP of the art, like the big frame: no band can show */
+.thumbs::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px var(--red-dark);pointer-events:none;z-index:2}
 .thumbs li{min-width:0}
-.thumb{position:relative;display:block;width:100%;padding:0;margin:0;aspect-ratio:3/4;border:0;border-radius:0;background:var(--cream);cursor:pointer}
-.thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .18s ease}
+.thumb{position:relative;display:block;width:100%;padding:0;margin:0;aspect-ratio:3/4;border:0;border-radius:0;background:transparent;cursor:pointer;overflow:visible}
+.thumb img{display:block;width:calc(100% + 1px);height:100%;object-fit:cover;transition:opacity .18s ease}
+.thumbs li:last-child .thumb img{width:100%}
 .thumb[aria-current="true"]::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--red);pointer-events:none}
 .thumb:focus-visible{outline:none}
 .thumb:focus-visible::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--maroon)}
@@ -211,16 +214,18 @@ ul{margin:0;padding:0;list-style:none}
 .badge{font-family:var(--display);font-weight:700;font-variation-settings:'wght' 700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--red)}
 
 /* ---- footer (the D&P site's slim footer) ----------------------------------- */
-.foot{background:var(--white);color:var(--black);font:400 19px/30px var(--body);margin-top:60px;border-top:.5px solid var(--cream-line)}
+.foot{--shadow:var(--shadow-cream);background:var(--paper);color:var(--black);font:400 20px/30px var(--body);margin-top:60px}
+/* same container as dpshow.com, so the whole footer fits on one line */
+.foot .wrap{max-width:1600px;padding-inline:24px}
 .foot a{text-decoration:none}
-.foot__base{display:flex;align-items:center;flex-wrap:wrap;gap:21px;padding:40px 0}
+.foot__base{display:flex;align-items:center;flex-wrap:wrap;gap:21px;padding:34px 0}
 .foot__logo img{width:200px;height:20px;display:block}
 .foot__social{display:flex;gap:10px}
 .foot__social a{display:grid;place-items:center;width:30px;height:30px;border-radius:3px;background:var(--acid);color:var(--red-dark);border:.5px solid var(--red-dark);box-shadow:2px 2px 0 0 var(--shadow);transition:transform .14s,background .14s}
-.foot__social a:hover{transform:translate(-1px,-1px);background:var(--red);color:var(--acid)}
+.foot__social a:hover{transform:translate(-1px,-1px);background:var(--red);color:var(--acid);box-shadow:3px 3px 0 0 var(--shadow)}
 .foot__social svg{width:100%;height:100%;fill:currentColor;display:block}
-.foot__copy{margin:0;font-size:15px;line-height:1}
-.foot__joke{margin:0 0 0 11px;font-family:var(--display);font-weight:700;font-variation-settings:'wght' 700;font-size:18px;line-height:1.1;text-transform:uppercase;color:var(--red)}
+.foot__copy{margin:0;font-weight:400;font-size:15px;line-height:1;color:var(--black)}
+.foot__joke{margin:0 0 0 11px;font-family:var(--display);font-weight:700;font-variation-settings:'opsz' 14,'wght' 700;font-size:18px;line-height:1;text-transform:uppercase;color:var(--red)}
 
 /* ---- artwork not made yet ------------------------------------------------- */
 .pending{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;
@@ -231,7 +236,6 @@ ul{margin:0;padding:0;list-style:none}
 .pending__alt{max-width:26ch;font-size:16px;line-height:1.45}
 .thumb--pending{display:grid;place-items:center;background:var(--dots),var(--paper)}
 .thumb--pending span{font-family:var(--display);font-weight:700;font-variation-settings:'wght' 700;font-size:15px;color:var(--red)}
-.thumbs li+li .thumb{box-shadow:inset .5px 0 0 var(--cream-line)}
 .btn.is-off{opacity:.4;pointer-events:none}
 
 /* ---- Portuguese reading aid ----------------------------------------------- */
