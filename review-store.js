@@ -16,7 +16,7 @@
     projectId: "dpshow-survey",
     appId: "1:415030616140:web:1a0667fd1d8c1f2455d4e9",
   };
-  const REVIEWERS = ["anne@dpshow.com", "gillian@dpshow.com", "felipeart22@gmail.com"];
+  const REVIEWERS = ["anne@dpshow.com", "gillian@dpshow.com", "felipe@dpshow.com"];
   const EMAIL_KEY = "dp-social-review:email-for-link";
   const LKEY = (id) => `dp-social-review:${id}`;
   const ls = root.localStorage;
