@@ -170,9 +170,9 @@ ul{margin:0;padding:0;list-style:none}
 .nets{display:flex;flex-wrap:wrap;gap:14px 18px}
 .net{display:inline-flex;align-items:center;gap:8px;cursor:pointer;position:relative}
 .net input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.net__icon{display:grid;place-items:center;width:40px;height:40px;border-radius:5px;background:var(--acid);border:.5px solid var(--red-dark);box-shadow:4px 4px 0 0 rgba(0,0,0,.16);color:var(--red);transition:transform .15s,box-shadow .15s}
-.net__icon svg{width:22px;height:22px;fill:currentColor}
-.net:hover .net__icon{transform:translate(-1px,-1px);box-shadow:5px 5px 0 0 rgba(0,0,0,.18)}
+.net__icon{display:grid;place-items:center;width:30px;height:30px;border-radius:3px;background:var(--acid);color:var(--red-dark);border:.5px solid var(--red-dark);box-shadow:2px 2px 0 0 var(--shadow);transition:transform .14s,background .14s}
+.net__icon svg{width:100%;height:100%;fill:currentColor;display:block}
+.net:hover .net__icon{transform:translate(-1px,-1px);background:var(--red);color:var(--acid)}
 .net__check{width:20px;height:20px;border-radius:3px;border:1px solid var(--red-dark);background:#fff;display:grid;place-items:center}
 .net__check::after{content:"";width:10px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg);opacity:0}
 .net input:checked ~ .net__check{background:var(--red);border-color:var(--red)}
