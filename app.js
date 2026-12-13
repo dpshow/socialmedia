@@ -21,6 +21,10 @@
   const headline = (m) => (pt() && PT.months[m.id] && PT.months[m.id].headline) || m.headline || "";
   const ptPost = (p) => PT.posts[p.id] || {};
   const field = (p, k) => (pt() && ptPost(p)[k]) || p[k] || "";
+  const isISO = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+  const fmtDay = (d, long) => isISO(d)
+    ? new Date(d + "T12:00:00").toLocaleDateString(pt() ? "pt-BR" : "en-US", long ? { weekday: "short", month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" })
+    : (d || "");
   const nPosts = (n) => `${pad(n)} ${n === 1 ? t("post") : t("posts")}`;
 
   let unsubs = [];
@@ -197,9 +201,14 @@
 
       <div class="copy">
         <div>
-          <p class="label copy__date">${esc(field(post, "date"))} · ${esc(kind)}${esc(progress)}</p>
+          <p class="label copy__date"><span data-datelabel></span> · ${esc(kind)}${esc(progress)}</p>
           <h3 class="copy__title">${esc(field(post, "title"))}</h3>
           ${field(post, "subtitle") ? `<p class="copy__sub">${esc(field(post, "subtitle"))}</p>` : ""}
+        </div>
+
+        <div class="block">
+          <div class="block__head"><label class="label block__title" for="date-${post.id}">${esc(t("date.label"))}</label><span class="block__note" data-datenote></span><button class="reset" type="button" data-reset-date>${esc(t("restore"))}</button></div>
+          <input class="field field--date" type="date" id="date-${post.id}" min="2026-01-01" max="2030-12-31">
         </div>
 
         <div class="block">
@@ -270,6 +279,33 @@
         if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); }
       });
     }
+
+    /* --- publish date (editable; original comes from posts.js) --- */
+    const dIn = $(".field--date", el);
+    const dLabel = $("[data-datelabel]", el);
+    const dNote = $("[data-datenote]", el);
+    const dReset = $("[data-reset-date]", el);
+    const origDate = isISO(post.date) ? post.date : "";
+    const drawDate = (v) => {
+      const d = isISO(v) ? v : origDate;
+      if (document.activeElement !== dIn) dIn.value = d;
+      dLabel.textContent = d ? fmtDay(d, true) : field(post, "date");
+      const moved = d && origDate && d !== origDate;
+      dNote.textContent = moved ? t("date.moved", { d: fmtDay(origDate) }) : (post.tentative ? t("date.tentative") : "");
+      dReset.hidden = !moved;
+    };
+    drawDate(st.date);
+    dIn.addEventListener("change", async () => {
+      const v = dIn.value;
+      if (!isISO(v)) return;
+      drawDate(v);
+      try { await S.setText(post.id, "date", v === origDate ? null : v); toast(t("toast.date"), 1600); }
+      catch (e) { drawDate(S.get(post.id).date); fail(e); }
+    });
+    dReset.addEventListener("click", async () => {
+      dIn.value = origDate; drawDate(null);
+      try { await S.setText(post.id, "date", null); toast(t("toast.restored"), 1600); } catch (e) { fail(e); }
+    });
 
     /* --- status --- */
     const drawStatus = (v) => {
@@ -389,6 +425,7 @@
       const now = S.get(post.id);
       drawStatus(now.status);
       drawNets(now.networks);
+      drawDate(now.date);
       drawTickets();
       Object.entries(fields).forEach(([k, ta]) => {
         if (document.activeElement === ta || dirty[k]) return;

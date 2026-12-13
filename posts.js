@@ -2,7 +2,9 @@
    To add a month: append an object to MONTHS. Put the full-size files in
    assets/<folder>/, run tools/build-previews.sh, and list the slides below.
    Each slide is [file, alt text]. A post with one slide renders as a single
-   post; two or more render as a carousel with a zip download. */
+   post; two or more render as a carousel with a zip download.
+   date is the planned publish day (YYYY-MM-DD, from the review tab of the
+   Google Doc); the team can move it on the page, and that change is saved. */
 window.MONTHS = [
   {
     id: "2026-11",
@@ -14,7 +16,7 @@ window.MONTHS = [
     posts: [
       {
         id: "thanksgiving",
-        date: "Nov 26, 2026",
+        date: "2026-11-26",
         title: "Thanksgiving",
         subtitle: "A thank-you from the whole troupe, with a seven-legged turkey in the mix.",
         zip: "dp-thanksgiving-carousel.zip",
@@ -44,7 +46,7 @@ Swipe for the program, then catch the song at film.dpshow.com.`,
     posts: [
       {
         id: "bingo",
-        date: "December 2026",
+        date: "2026-12-10", tentative: true,
         title: "AI Bingo",
         subtitle: "Because apparently we’re all using the same robot.",
         slides: [["PostAIBingo.jpg", "AI Bingo card"]],
@@ -65,7 +67,7 @@ How many squares have you ticked off today? What did we miss?
       },
       {
         id: "abstract",
-        date: "December 2026",
+        date: "2026-12-12",
         title: "Abstract: The Great Dismantling",
         subtitle: "Project highlight. Making the Abstract anything but.",
         zip: "dp-abstract-carousel.zip",
@@ -98,7 +100,7 @@ Ready to give your research a proper entrance? Start the show at dpshow.com.`,
       },
       {
         id: "survey-single",
-        date: "December 2026",
+        date: "2026-12-14",
         title: "AI-YAY-YAY! Survey · single post",
         subtitle: "Version 1: the opening card on its own, as a single-image post.",
         slides: [["PostSurvey.jpg", "AI-YAY-YAY! survey card"]],
@@ -106,7 +108,7 @@ Ready to give your research a proper entrance? Start the show at dpshow.com.`,
       },
       {
         id: "survey",
-        date: "December 2026",
+        date: "2026-12-14",
         title: "AI-YAY-YAY! Survey · carousel",
         subtitle: "Version 2: six slides on what frustrates clients about AI-generated creative.",
         zip: "dp-survey-carousel.zip",
@@ -143,7 +145,7 @@ Start the show at dpshow.com.`,
       },
       {
         id: "declauding",
-        date: "December 2026",
+        date: "2026-12-16",
         title: "Declauding AI",
         subtitle: "Five slides or five hundred. We turn AI’s first draft into a deck your team can use.",
         zip: "dp-declauding-carousel.zip",
@@ -169,7 +171,7 @@ Ready to see what AI can do with a ringmaster? Start the show at dpshow.com.`,
       },
       {
         id: "gotobob",
-        date: "December 2026",
+        date: "2026-12-18",
         title: "GoTo Bob",
         subtitle: "Caption and artwork to come. Will is preparing the creative.",
         slides: [[null, "GoTo Bob artwork"]],
@@ -178,7 +180,7 @@ Ready to see what AI can do with a ringmaster? Start the show at dpshow.com.`,
       },
       {
         id: "offsite",
-        date: "December 2026",
+        date: "2026-12-21",
         title: "Team Offsite",
         subtitle: "Suggested caption, waiting on Gillian’s final version and photo pick.",
         slides: [[null, "Team offsite photo (Gillian to choose)"]],
@@ -191,7 +193,7 @@ Same crew. New tricks. Plenty to be thankful for.`,
       },
       {
         id: "q1",
-        date: "December 2026",
+        date: "2026-12-22",
         title: "Q1 Main Event",
         subtitle: "What’s headlining yours?",
         slides: [["Post.jpg", "Q1 Main Event circus bill"]],

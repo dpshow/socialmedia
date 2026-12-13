@@ -9,7 +9,6 @@ window.POSTS_PT = {
   },
   posts: {
     thanksgiving: {
-      date: "26 de novembro de 2026",
       title: "Ação de Graças",
       subtitle: "Um obrigado da trupe inteira, com um peru de sete pernas no meio.",
       caption: `Pedimos para a IA trinchar o peru. Ela entregou sete pernas e nenhuma carne comestível. O urso adorou. O jantar, nem tanto.
@@ -19,7 +18,6 @@ Feliz Dia de Ação de Graças da trupe inteira, e obrigado pela confiança que 
 Deslize para ver o programa e depois ouça a música em film.dpshow.com.`,
     },
     bingo: {
-      date: "Dezembro de 2026",
       title: "Bingo da IA",
       subtitle: "Porque, pelo visto, estamos todos usando o mesmo robô.",
       caption: `Alguém mais jogando Bingo da IA?
@@ -37,7 +35,6 @@ Quantas casas você já marcou hoje? O que ficou de fora?
 🎪 O mesmo circo. Truques novos.`,
     },
     abstract: {
-      date: "Dezembro de 2026",
       title: "Abstract: The Great Dismantling",
       subtitle: "Destaque de projeto. Tornando o Abstract tudo, menos abstrato.",
       caption: `Tornando o Abstract tudo, menos abstrato.
@@ -59,12 +56,10 @@ Tornar o complexo envolvente. Esse é o tipo de número que a gente gosta.
 Pronto para dar à sua pesquisa uma entrada à altura? Comece o show em dpshow.com.`,
     },
     "survey-single": {
-      date: "Dezembro de 2026",
       title: "Pesquisa AI-YAY-YAY! · post único",
       subtitle: "Versão 1: o card de abertura sozinho, como post de imagem única.",
     },
     survey: {
-      date: "Dezembro de 2026",
       title: "Pesquisa AI-YAY-YAY! · carrossel",
       subtitle: "Versão 2: seis slides sobre o que frustra os clientes na criação gerada por IA.",
       caption: `AI-YAY-YAY! Pelo visto, a mágica ainda precisa de ensaio.
@@ -90,7 +85,6 @@ A IA é uma artista talentosa. Mas ainda precisa de um mestre de cerimônias.
 Comece o show em dpshow.com.`,
     },
     declauding: {
-      date: "Dezembro de 2026",
       title: "Declauding AI",
       subtitle: "Cinco slides ou quinhentos. Transformamos o primeiro rascunho da IA num deck que sua equipe consegue usar.",
       caption: `Vendas corta slides. O jurídico muda o texto. O marketing atualiza a mensagem. E, no fim, o deck ainda precisa ter a cara e a voz da sua empresa. Um verdadeiro circo.
@@ -106,12 +100,10 @@ Chamamos isso de Declauding.
 Quer ver o que a IA faz com um mestre de cerimônias? Comece o show em dpshow.com.`,
     },
     gotobob: {
-      date: "Dezembro de 2026",
       title: "GoTo Bob",
       subtitle: "Legenda e arte a caminho. O Will está preparando o criativo.",
     },
     offsite: {
-      date: "Dezembro de 2026",
       title: "Encontro da equipe",
       subtitle: "Sugestão de legenda, esperando a versão final da Gillian e a escolha das fotos.",
       caption: `Levamos parte do nosso circo para Santa Barbara para um pouco de brainstorming, muitas risadas, camisetas de cachorro personalizadas, passeios de bicicleta, Hitster e Cards Against Humanity para atravessar a barreira entre o português e o inglês. (O RH, felizmente, não foi convidado.)
@@ -121,7 +113,6 @@ Entre respostas duvidosas nos jogos e algumas conversas sérias sobre o futuro d
 Mesma trupe. Truques novos. Muito pelo que agradecer.`,
     },
     q1: {
-      date: "Dezembro de 2026",
       title: "A atração principal do 1º trimestre",
       subtitle: "Qual é a atração principal do seu?",
       caption: `2027 está chegando com tudo. Sua equipe de marketing está pronta para o número de abertura?
