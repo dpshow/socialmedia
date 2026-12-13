@@ -6,6 +6,7 @@
      socialReviewPosts/{postId}   steps (approval checklist) + caption/hashtag/date edits
      socialReviewTickets/{auto}   one note/adjustment per doc
      socialReviewCustom/{auto}    posts created on the page (New post)
+     socialReviewRefs/{auto}      one reference image/file per doc (data URL, < 1 MB)
    Who may sign in is enforced by isSocialReviewer() in
    dp-survey/firestore.rules; REVIEWERS below only gives a friendlier message. */
 (function (root) {
@@ -29,6 +30,7 @@
   let posts = {};
   let tickets = {};
   let custom = [];
+  let refs = {};
   let unsubs = [];
   const CKEY = "dp-social-review:custom";
   const meta = {};
@@ -48,6 +50,17 @@
 
   function listen() {
     const { db, F } = fb;
+    unsubs.push(F.onSnapshot(F.collection(db, "socialReviewRefs"), (snap) => {
+      const r = {};
+      snap.forEach((d) => {
+        const x = d.data();
+        const at = x.at && x.at.toMillis ? x.at.toMillis() : Date.now();
+        (r[x.post] = r[x.post] || []).push({ id: d.id, name: x.name, type: x.type, data: x.data, by: x.by, at });
+      });
+      Object.values(r).forEach((l) => l.sort((a, b) => a.at - b.at));
+      refs = r;
+      emit("refs");
+    }, (e) => console.error(e)));
     unsubs.push(F.onSnapshot(F.collection(db, "socialReviewCustom"), (snap) => {
       custom = [];
       snap.forEach((d) => { const x = d.data(); custom.push({ ...x, id: d.id }); });
@@ -70,7 +83,7 @@
       emit("*");
     }, (e) => console.error(e)));
   }
-  function stopListening() { unsubs.forEach((u) => u()); unsubs = []; posts = {}; tickets = {}; custom = []; }
+  function stopListening() { unsubs.forEach((u) => u()); unsubs = []; posts = {}; tickets = {}; custom = []; refs = {}; }
 
   const allowed = (email) => REVIEWERS.includes(String(email || "").toLowerCase());
 
@@ -138,7 +151,8 @@
       const clean = {
         title: String(data.title || "").slice(0, 200), subtitle: String(data.subtitle || "").slice(0, 400),
         date: data.date, caption: String(data.caption || "").slice(0, 6000), hashtags: String(data.hashtags || "").slice(0, 1000),
-        slides: (data.slides || []).slice(0, 20).map((x) => String(x || "").slice(0, 1500)), link: String(data.link || "").slice(0, 600),
+        slides: (data.slides || []).slice(0, 20).map((x) => String(x || "").slice(0, 1500)),
+        links: (data.links || []).filter(Boolean).slice(0, 10).map((x) => String(x).slice(0, 600)), link: "",
       };
       if (!user) {
         const list = read(CKEY, []);
@@ -156,6 +170,19 @@
       const { db, F } = fb;
       await F.deleteDoc(F.doc(db, "socialReviewCustom", id));
     },
+    /* reference images/files (signed in only: they are too big for this browser's storage) */
+    refs(id) { return user ? (refs[id] || []) : []; },
+    async addRef(id, f) {
+      if (!user) throw new Error("Sign in to attach files.");
+      const { db, F } = fb;
+      await F.addDoc(F.collection(db, "socialReviewRefs"), { post: id, name: String(f.name).slice(0, 200), type: String(f.type || "").slice(0, 100), data: f.data, by: user, at: F.serverTimestamp() });
+    },
+    async deleteRef(rid) {
+      if (!user) return;
+      const { db, F } = fb;
+      await F.deleteDoc(F.doc(db, "socialReviewRefs", rid));
+    },
+
     /* proof of who is signed in, for the e-mail notifier */
     async idToken() { if (!user) return ""; const { auth } = await load(); return auth.currentUser ? auth.currentUser.getIdToken() : ""; },
 

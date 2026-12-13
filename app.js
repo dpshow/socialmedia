@@ -102,7 +102,7 @@
       const brief = c.slides && c.slides.length ? c.slides : [""];
       all.push({
         id: c.id, custom: true, date: c.date, title: c.title, subtitle: c.subtitle, caption: c.caption, hashtags: c.hashtags,
-        link: c.link, brief, slides: brief.map((txt, j) => [(art.files || [])[j] || null, txt]), zip: art.zip,
+        links: (c.links && c.links.length ? c.links : (c.link ? [c.link] : [])), brief, slides: brief.map((txt, j) => [(art.files || [])[j] || null, txt]), zip: art.zip,
         createdBy: c.createdBy || "", _folder: art.folder || "", _home: c.date.slice(0, 7), _order: 1000 + i,
       });
     });
@@ -281,8 +281,10 @@
         </div>
 
         ${post.custom ? `<div class="block">
-          <div class="block__head"><p class="label block__title">${esc(t("np.brief"))}</p>${post.link ? `<a class="reset" href="${esc(post.link)}" target="_blank" rel="noopener">${esc(t("np.ref"))}</a>` : ""}</div>
+          <div class="block__head"><p class="label block__title">${esc(t("np.brief"))}</p></div>
           <ol class="brief">${post.brief.map((x, i) => `<li><span class="label">${esc(post.brief.length > 1 ? t("np.slideN", { n: i + 1 }) : t("np.single"))}</span><p>${esc(x) || `<em>${esc(t("np.noBrief"))}</em>`}</p></li>`).join("")}</ol>
+          ${post.links.length ? `<p class="label refs__title">${esc(t("np.links"))}</p><ul class="refs__links">${post.links.map((u) => `<li><a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, ""))}</a></li>`).join("")}</ul>` : ""}
+          <div data-refs></div>
         </div>` : ""}
 
         <div class="block">
@@ -539,6 +541,15 @@
       });
       markEdited();
     }));
+    const refsBox = $("[data-refs]", el);
+    const drawRefs = () => {
+      if (!refsBox) return;
+      const list = S.refs(post.id);
+      refsBox.innerHTML = list.length ? `<p class="label refs__title">${esc(t("np.files"))}</p><div class="refs">${list.map((r) => refTile(r)).join("")}</div>` : "";
+      refsBox.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => openRef(list.find((r) => r.id === b.dataset.open))));
+    };
+    drawRefs();
+    if (refsBox) unsubs.push(S.on((id) => { if (id === "refs" || id === "*") drawRefs(); }));
     const editBtn = $("[data-edit]", el);
     if (editBtn) editBtn.addEventListener("click", () => openPostDialog(post));
     const delBtn = $("[data-delpost]", el);
@@ -547,6 +558,44 @@
       try { await S.deleteCustom(post.id); toast(t("np.deleted"), 2000); lastSig = ""; refresh(); } catch (e) { fail(e); }
     });
     return el;
+  }
+
+  /* ---------- reference images / files ---------- */
+  const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : `https://${u}`);
+  const isImg = (r) => /^image\//.test(r.type || "");
+  function refTile(r, removable) {
+    const inner = isImg(r) ? `<img src="${r.data}" alt="">` : `<span class="ref__file">${esc((r.name.split(".").pop() || "file").toUpperCase())}</span>`;
+    return `<div class="ref${r.removed ? " is-removed" : ""}"><button type="button" class="ref__open" data-open="${esc(r.id)}" title="${esc(r.name)}">${inner}<span class="ref__name">${esc(r.name)}</span></button>${removable ? `<button type="button" class="ref__x" data-rm="${esc(r.id)}" aria-label="${esc(t("np.remove"))}">×</button>` : ""}</div>`;
+  }
+  function openRef(r) {
+    if (!r) return;
+    const [head, b64] = r.data.split(",");
+    const bin = atob(b64); const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: head.slice(5).split(";")[0] }));
+    window.open(url, "_blank", "noopener");
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  const MAX_DATA = 950000; // a Firestore document holds up to 1 MiB
+  const readURL = (file) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(file); });
+  async function shrinkImage(file) {
+    const src = await readURL(file);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    for (const [max, q] of [[1800, .85], [1400, .78], [1100, .7], [800, .62]]) {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const out = c.toDataURL("image/webp", q);
+      if (out.length <= MAX_DATA) return { name: file.name.replace(/\.[^.]+$/, "") + ".webp", type: "image/webp", data: out };
+    }
+    throw new Error(t("np.tooBig", { n: file.name }));
+  }
+  async function prepareFile(file) {
+    if (/^image\//.test(file.type) && !/svg/.test(file.type)) return shrinkImage(file);
+    const data = await readURL(file);
+    if (data.length > MAX_DATA) throw new Error(t("np.tooBig", { n: file.name }));
+    return { name: file.name, type: file.type || "application/octet-stream", data };
   }
 
   /* ---------- e-mail to Felipe when a post is approved for design ---------- */
@@ -583,11 +632,35 @@
     const st = post ? S.get(post.id) : {};
     f.elements.caption.value = post ? (typeof st.caption === "string" ? st.caption : src.caption || "") : "";
     f.elements.hashtags.value = post ? (typeof st.hashtags === "string" ? st.hashtags : src.hashtags || "") : "";
-    f.elements.link.value = src.link || "";
+    drawLinkFields(post ? post.links : []);
+    npFiles = post ? S.refs(post.id).map((r) => ({ ...r })) : [];
+    drawFiles();
     drawSlideFields(post ? post.brief : []);
     $("#np-msg").textContent = "";
     dlg.showModal();
     f.elements.title.focus();
+  }
+  let npFiles = [];
+  function drawLinkFields(values) {
+    const box = $("#np-links");
+    const keep = values || [...box.querySelectorAll("input")].map((x) => x.value);
+    const list = keep.length ? keep : [""];
+    box.innerHTML = list.map((v) => `<div class="np__link"><input class="field ghd__input" type="url" placeholder="https://" value="${esc(v)}"><button type="button" class="ref__x" data-rmlink aria-label="${esc(t("np.remove"))}">×</button></div>`).join("");
+    box.querySelectorAll("[data-rmlink]").forEach((b, i) => b.addEventListener("click", () => {
+      const vals = [...box.querySelectorAll("input")].map((x) => x.value); vals.splice(i, 1); drawLinkFields(vals);
+    }));
+  }
+  function drawFiles() {
+    const box = $("#np-files");
+    box.innerHTML = npFiles.length ? `<div class="refs">${npFiles.map((r) => refTile(r, true)).join("")}</div>` : "";
+    box.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => {
+      const r = npFiles.find((x) => x.id === b.dataset.rm);
+      if (r.isNew) npFiles = npFiles.filter((x) => x !== r); else r.removed = !r.removed;
+      drawFiles();
+    }));
+    box.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => openRef(npFiles.find((x) => x.id === b.dataset.open))));
+    $("#np-pick").classList.toggle("is-off", !S.connected);
+    $("[data-files-note]").textContent = S.connected ? t("np.filesNote") : t("np.filesSignin");
   }
   function slideCount() {
     const f = $("#np-form");
@@ -607,6 +680,23 @@
     const f = $("#np-form");
     const msg = $("#np-msg");
     $("#newpost-open").addEventListener("click", () => openPostDialog(null));
+    $("#np-addlink").addEventListener("click", () => {
+      const vals = [...$("#np-links").querySelectorAll("input")].map((x) => x.value);
+      if (vals.length >= 10) return;
+      drawLinkFields([...vals, ""]);
+      const ins = $("#np-links").querySelectorAll("input"); ins[ins.length - 1].focus();
+    });
+    $("#np-file").addEventListener("change", async (ev) => {
+      const files = [...ev.target.files]; ev.target.value = "";
+      if (!S.connected) return;
+      msg.textContent = t("np.reading");
+      for (const file of files) {
+        try { const r = await prepareFile(file); npFiles.push({ ...r, id: `n${Math.random().toString(36).slice(2)}`, isNew: true }); }
+        catch (x) { toast(x.message, 5000); }
+      }
+      msg.textContent = "";
+      drawFiles();
+    });
     f.elements.format.addEventListener("change", () => drawSlideFields());
     f.elements.count.addEventListener("input", () => drawSlideFields());
     $("#np-delete").addEventListener("click", async () => {
@@ -622,11 +712,16 @@
       if (!title) { msg.textContent = t("np.needTitle"); return el.title.focus(); }
       if (!isISO(date)) { msg.textContent = t("np.needDate"); return el.date.focus(); }
       const slides = [...$("#np-slides").querySelectorAll("textarea")].map((x) => x.value.trim());
-      const data = { title, subtitle: el.subtitle.value.trim(), date, caption: el.caption.value.trim(), hashtags: el.hashtags.value.trim(), slides, link: el.link.value.trim() };
+      const links = [...$("#np-links").querySelectorAll("input")].map((x) => x.value.trim()).filter(Boolean);
+      const data = { title, subtitle: el.subtitle.value.trim(), date, caption: el.caption.value.trim(), hashtags: el.hashtags.value.trim(), slides, links };
       msg.textContent = t("save.saving");
       try {
         const wasEditing = editing;
         const id = await S.saveCustom(wasEditing ? wasEditing.id : null, data);
+        for (const r of npFiles) {
+          if (r.isNew) { msg.textContent = t("np.uploading", { n: r.name }); await S.addRef(id, r); }
+          else if (r.removed) await S.deleteRef(r.id);
+        }
         if (wasEditing) {
           // the dialog's text becomes the original; drop older on-page edits and date moves
           const st = S.get(id);
