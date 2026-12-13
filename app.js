@@ -275,7 +275,7 @@
           <p class="label copy__date"><span class="late" data-late hidden></span><span data-datelabel></span> · ${esc(kind)}${esc(progress)}</p>
           <h3 class="copy__title">${esc(field(post, "title"))}</h3>
           ${field(post, "subtitle") ? `<p class="copy__sub">${esc(field(post, "subtitle"))}</p>` : ""}
-          ${post.custom ? `<p class="copy__by">${esc(post.createdBy ? t("np.by", { u: who(post.createdBy) }) : t("np.local"))} <button class="reset" type="button" data-edit>${esc(t("np.edit"))}</button></p>` : ""}
+          ${post.custom ? `<p class="copy__by">${esc(post.createdBy ? t("np.by", { u: who(post.createdBy) }) : t("np.local"))} <span class="copy__acts"><button class="reset" type="button" data-edit>${esc(t("np.edit"))}</button><span aria-hidden="true">•</span><button class="reset" type="button" data-delpost>${esc(t("np.delete"))}</button></span></p>` : ""}
         </div>
 
         ${post.custom ? `<div class="block">
@@ -531,6 +531,11 @@
     }));
     const editBtn = $("[data-edit]", el);
     if (editBtn) editBtn.addEventListener("click", () => openPostDialog(post));
+    const delBtn = $("[data-delpost]", el);
+    if (delBtn) delBtn.addEventListener("click", async () => {
+      if (!confirm(t("np.confirmDel", { t: post.title }))) return;
+      try { await S.deleteCustom(post.id); toast(t("np.deleted"), 2000); lastSig = ""; refresh(); } catch (e) { fail(e); }
+    });
     return el;
   }
 

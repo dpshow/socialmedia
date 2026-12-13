@@ -180,6 +180,7 @@ ul{margin:0;padding:0;list-style:none}
 /* new post */
 .newpost-btn{margin-top:22px}
 .copy__by{margin:10px 0 0;font-size:14px;color:#6b5b55;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.copy__acts{display:inline-flex;gap:8px;align-items:baseline;color:var(--red-dark)}
 .brief{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .brief li{border-left:2px solid var(--acid);padding:2px 0 2px 12px}
 .brief .label{color:var(--red);font-size:13px}
