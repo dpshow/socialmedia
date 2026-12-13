@@ -168,6 +168,37 @@ ul{margin:0;padding:0;list-style:none}
 .status button[data-v="approved"][aria-pressed="true"]{background:var(--green)}
 .status button[data-v="adjust"][aria-pressed="true"]{background:var(--red)}
 .status button[data-v="published"][aria-pressed="true"]{background:var(--maroon)}
+.status button[data-v="copy"][aria-pressed="true"]{background:#6b5b55}
+.status button[data-v="design"][aria-pressed="true"]{background:var(--acid);color:var(--red-dark);border-color:var(--red-dark)}
+.status button[data-v="review"][aria-pressed="true"]{background:var(--red-dark)}
+.status button[data-v="scheduled"][aria-pressed="true"]{background:#2f5d8a}
+.post[data-status="design"]{border-color:var(--red-dark)}
+/* late */
+.late{display:inline-block;margin-right:10px;padding:3px 8px 2px;border-radius:3px;background:var(--red);color:var(--white);letter-spacing:.02em;vertical-align:1px}
+.late[hidden]{display:none}
+.post.is-late{border-color:var(--red);box-shadow:8px 8px 0 0 rgba(230,0,30,.16)}
+/* new post */
+.newpost-btn{margin-top:22px}
+.copy__by{margin:10px 0 0;font-size:14px;color:#6b5b55;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.brief{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.brief li{border-left:2px solid var(--acid);padding:2px 0 2px 12px}
+.brief .label{color:var(--red);font-size:13px}
+.brief p{margin:4px 0 0;font-size:16px;line-height:1.5;white-space:pre-wrap}
+.brief em{color:#6b5b55}
+.ghd--wide{width:min(760px,94vw);max-height:92vh;overflow:auto}
+.np__grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:16px}
+.np__grid label,.np__block{display:block}
+.np__full{grid-column:1/-1}
+.np__block{margin-top:18px}
+.np__grid [hidden]{display:none}
+#np-form select.field{appearance:auto;cursor:pointer}
+#np-form textarea.field{resize:vertical;font-size:16px;line-height:1.5;padding:12px 14px;height:auto;min-height:76px;overflow:auto}
+#np-form textarea[name=caption]{min-height:180px}
+.np__slides{display:grid;gap:12px}
+.np__slide{display:grid;gap:6px}
+.np__slide .label{color:var(--red);font-size:13px}
+.np__del{margin-right:auto}
+@media (max-width:640px){.np__grid{grid-template-columns:1fr}}
 
 /* publish date */
 .field.field--date{display:inline-block;width:170px;min-width:0;height:auto;padding:6px 10px;font:500 15px/1.2 var(--body);color:var(--ink);cursor:pointer}

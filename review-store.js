@@ -5,6 +5,7 @@
    the Firebase project dpshow-survey, live for the whole team:
      socialReviewPosts/{postId}   status + caption/hashtag edits
      socialReviewTickets/{auto}   one note/adjustment per doc
+     socialReviewCustom/{auto}    posts created on the page (New post)
    Who may sign in is enforced by isSocialReviewer() in
    dp-survey/firestore.rules; REVIEWERS below only gives a friendlier message. */
 (function (root) {
@@ -27,7 +28,9 @@
   let user = null;        // signed-in, allowed e-mail
   let posts = {};
   let tickets = {};
+  let custom = [];
   let unsubs = [];
+  const CKEY = "dp-social-review:custom";
   const meta = {};
   const listeners = new Set();
   const emit = (id) => listeners.forEach((f) => { try { f(id); } catch (e) { console.error(e); } });
@@ -45,6 +48,11 @@
 
   function listen() {
     const { db, F } = fb;
+    unsubs.push(F.onSnapshot(F.collection(db, "socialReviewCustom"), (snap) => {
+      custom = [];
+      snap.forEach((d) => { const x = d.data(); custom.push({ ...x, id: d.id }); });
+      emit("custom");
+    }, (e) => console.error(e)));
     unsubs.push(F.onSnapshot(F.collection(db, "socialReviewPosts"), (snap) => {
       posts = {};
       snap.forEach((d) => { posts[d.id] = d.data(); });
@@ -62,7 +70,7 @@
       emit("*");
     }, (e) => console.error(e)));
   }
-  function stopListening() { unsubs.forEach((u) => u()); unsubs = []; posts = {}; tickets = {}; }
+  function stopListening() { unsubs.forEach((u) => u()); unsubs = []; posts = {}; tickets = {}; custom = []; }
 
   const allowed = (email) => REVIEWERS.includes(String(email || "").toLowerCase());
 
@@ -123,6 +131,33 @@
       await A.sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname + location.hash, handleCodeInApp: true });
       ls.setItem(EMAIL_KEY, email);
     },
+
+    /* posts created on the page */
+    customPosts() { return user ? custom.slice() : read(CKEY, []); },
+    async saveCustom(id, data) {
+      const clean = {
+        title: String(data.title || "").slice(0, 200), subtitle: String(data.subtitle || "").slice(0, 400),
+        date: data.date, caption: String(data.caption || "").slice(0, 6000), hashtags: String(data.hashtags || "").slice(0, 1000),
+        slides: (data.slides || []).slice(0, 20).map((x) => String(x || "").slice(0, 1500)), link: String(data.link || "").slice(0, 600),
+      };
+      if (!user) {
+        const list = read(CKEY, []);
+        const i = list.findIndex((x) => x.id === id);
+        if (i > -1) list[i] = { ...list[i], ...clean }; else { id = `c${Date.now().toString(36)}`; list.push({ ...clean, id, createdBy: "" }); }
+        write(CKEY, list); emit("custom"); return id;
+      }
+      const { db, F } = fb;
+      if (id) { await F.updateDoc(F.doc(db, "socialReviewCustom", id), { ...clean, updatedBy: user, updatedAt: F.serverTimestamp() }); return id; }
+      const ref = await F.addDoc(F.collection(db, "socialReviewCustom"), { ...clean, createdBy: user, createdAt: F.serverTimestamp(), updatedBy: user, updatedAt: F.serverTimestamp() });
+      return ref.id;
+    },
+    async deleteCustom(id) {
+      if (!user) { write(CKEY, read(CKEY, []).filter((x) => x.id !== id)); emit("custom"); return; }
+      const { db, F } = fb;
+      await F.deleteDoc(F.doc(db, "socialReviewCustom", id));
+    },
+    /* proof of who is signed in, for the e-mail notifier */
+    async idToken() { if (!user) return ""; const { auth } = await load(); return auth.currentUser ? auth.currentUser.getIdToken() : ""; },
 
     async signOut() { const { auth, A } = await load(); await A.signOut(auth); },
 

@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/bigshoulders-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261213j">
+  <link rel="stylesheet" href="styles.css?v=20261213l">
 </head>
 <body>
 <a class="skip" href="#posts" data-i18n="skip">Skip to posts</a>
@@ -52,6 +52,7 @@
         <nav class="months" aria-label="Choose a month" data-i18n-aria="months.aria">
           <div class="months__tabs" role="tablist" id="month-tabs"></div>
         </nav>
+        <button class="btn btn--acid newpost-btn" id="newpost-open" type="button" data-i18n="np.open">New post</button>
       </div>
       <img class="hero__char" id="hero-char" src="assets/brand/bear.webp" alt="" aria-hidden="true" width="400" height="549">
     </div>
@@ -99,15 +100,42 @@
   </form>
 </dialog>
 
+<dialog class="ghd ghd--wide" id="newpost" aria-labelledby="np-title" data-lenis-prevent>
+  <form id="np-form" method="dialog" novalidate>
+    <h2 class="ghd__title" id="np-title" data-np-title>New post</h2>
+    <p class="ghd__fine np__hint" data-np-hint></p>
+    <div class="np__grid">
+      <label class="np__full"><span class="label ghd__label" data-i18n="np.fTitle">Title</span><input class="field ghd__input" name="title" maxlength="200" autocomplete="off"></label>
+      <label class="np__full"><span class="label ghd__label" data-i18n="np.fSub">Subtitle (optional)</span><input class="field ghd__input" name="subtitle" maxlength="400" autocomplete="off"></label>
+      <label><span class="label ghd__label" data-i18n="np.fDate">Publish date</span><input class="field ghd__input" type="date" name="date" min="2026-01-01" max="2030-12-31"></label>
+      <label><span class="label ghd__label" data-i18n="np.fFormat">Format</span>
+        <select class="field ghd__input" name="format"><option value="single" data-i18n="np.oSingle">Single post</option><option value="carousel" data-i18n="np.oCarousel">Carousel</option></select></label>
+      <label id="np-count-wrap" hidden><span class="label ghd__label" data-i18n="np.fCount">Number of slides</span><input class="field ghd__input" type="number" name="count" min="2" max="20" value="2"></label>
+      <label id="np-status-row"><span class="label ghd__label" data-i18n="np.fStatus">Starting status</span>
+        <select class="field ghd__input" name="status"><option value="" data-i18n="np.oNone">No status yet</option><option value="copy" data-i18n="status.copy">Copy approved</option><option value="design" data-i18n="status.design">Approved for design</option></select></label>
+    </div>
+    <label class="np__block"><span class="label ghd__label" data-i18n="np.fCaption">Caption (English, as it will be published)</span><textarea class="field" name="caption" rows="6"></textarea></label>
+    <label class="np__block"><span class="label ghd__label" data-i18n="np.fTags">Hashtags</span><input class="field ghd__input" name="hashtags" autocomplete="off" placeholder="#TheDogAndPonyShow"></label>
+    <div class="np__block"><p class="label ghd__label" data-i18n="np.fSlides">Art direction for each slide</p><div id="np-slides" class="np__slides"></div></div>
+    <label class="np__block"><span class="label ghd__label" data-i18n="np.fLink">Reference link (optional)</span><input class="field ghd__input" type="url" name="link" placeholder="https://"></label>
+    <p class="ghd__error" id="np-msg" role="status"></p>
+    <div class="ghd__actions">
+      <button class="btn btn--plain np__del" type="button" id="np-delete" hidden data-i18n="np.delete">Delete post</button>
+      <button class="btn btn--plain" type="submit" value="cancel" formnovalidate data-i18n="dlg.cancel">Cancel</button>
+      <button class="btn btn--acid" type="submit" value="save" data-i18n="np.save">Save post</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
-<script src="i18n.js?v=20261213j" defer></script>
-<script src="posts.js?v=20261213j" defer></script>
-<script src="posts-pt.js?v=20261213j" defer></script>
-<script src="review-store.js?v=20261213j" defer></script>
-<script src="app.js?v=20261213j" defer></script>
+<script src="i18n.js?v=20261213l" defer></script>
+<script src="posts.js?v=20261213l" defer></script>
+<script src="posts-pt.js?v=20261213l" defer></script>
+<script src="review-store.js?v=20261213l" defer></script>
+<script src="app.js?v=20261213l" defer></script>
 </body>
 </html>

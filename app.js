@@ -3,7 +3,15 @@
    Interface text: i18n.js. Review data: review-store.js. */
 (() => {
   "use strict";
-  const MONTHS = window.MONTHS || [];
+  const STATIC = window.MONTHS || [];
+  const ART = window.ART || {};          // art for posts created on the page: { id: { folder, files: [], zip } }
+  /* Apps Script web app that e-mails Felipe when a post is approved for design
+     (tools/notify-apps-script.gs). Empty = no e-mail. */
+  const NOTIFY_URL = "";
+  const STATUSES = ["copy", "design", "review", "adjust", "approved", "scheduled", "published"];
+  const CHARS = ["bear", "elephant", "monkey"];
+  let MONTHS = [];
+  const POSTS = {};
   const PT = window.POSTS_PT || { months: {}, posts: {} };
   const L = window.I18N;
   const t = window.dpT;
@@ -16,7 +24,9 @@
   const pt = () => L.lang === "pt";
 
   /* ---------- localized content ---------- */
-  const monthName = (m) => (pt() && PT.months[m.id] && PT.months[m.id].name) || m.name;
+  const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  const monthName = (m) => (pt() && PT.months[m.id] && PT.months[m.id].name)
+    || (pt() && m.dynamic ? cap1(new Date(m.year, +m.id.slice(5) - 1, 15).toLocaleDateString("pt-BR", { month: "long" })) : m.name);
   const monthLabel = (m) => `${monthName(m)} ${m.year}`;
   const headline = (m) => (pt() && PT.months[m.id] && PT.months[m.id].headline) || m.headline || "";
   const ptPost = (p) => PT.posts[p.id] || {};
@@ -36,7 +46,7 @@
 
   /* ---------- paths ---------- */
   const base = (f) => f.replace(/\.[^.]+$/, "");
-  const full = (m, f) => `assets/${m.folder}/${f}`;
+  const full = (p, f) => `assets/${p._folder}/${f}`;
   const view = (f) => `assets/view/${base(f)}.webp`;
   const thumb = (f) => `assets/thumb/${base(f)}.webp`;
 
@@ -71,6 +81,66 @@
     document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
     document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === L.lang));
+  }
+
+  /* ---------- model: posts grouped by month of their (editable) date ---------- */
+  const effDate = (p) => { const d = S.get(p.id).date; return isISO(d) ? d : (isISO(p.date) ? p.date : ""); };
+  function monthMeta(id) {
+    const st = STATIC.find((m) => m.id === id);
+    if (st) return st;
+    const [y, mo] = id.split("-").map(Number);
+    return { id, name: new Date(y, mo - 1, 15).toLocaleDateString("en-US", { month: "long" }), year: y, headline: "", character: CHARS[(mo - 1) % 3], dynamic: true };
+  }
+  function buildModel() {
+    const all = [];
+    STATIC.forEach((m) => m.posts.forEach((p, i) => all.push({ ...p, _folder: m.folder, _home: m.id, _order: i })));
+    S.customPosts().forEach((c, i) => {
+      if (!isISO(c.date)) return;
+      const art = ART[c.id] || {};
+      const brief = c.slides && c.slides.length ? c.slides : [""];
+      all.push({
+        id: c.id, custom: true, date: c.date, title: c.title, subtitle: c.subtitle, caption: c.caption, hashtags: c.hashtags,
+        link: c.link, brief, slides: brief.map((txt, j) => [(art.files || [])[j] || null, txt]), zip: art.zip,
+        createdBy: c.createdBy || "", _folder: art.folder || "", _home: c.date.slice(0, 7), _order: 1000 + i,
+      });
+    });
+    Object.keys(POSTS).forEach((k) => delete POSTS[k]);
+    all.forEach((p) => { POSTS[p.id] = p; });
+    const groups = {};
+    STATIC.forEach((m) => { groups[m.id] = []; });
+    all.forEach((p) => { const d = effDate(p); const k = d ? d.slice(0, 7) : p._home; (groups[k] = groups[k] || []).push(p); });
+    MONTHS = Object.keys(groups).sort().map((id) => ({
+      ...monthMeta(id),
+      posts: groups[id].sort((a, b) => (effDate(a) || "9").localeCompare(effDate(b) || "9") || a._order - b._order),
+    }));
+  }
+  const signature = () => MONTHS.map((m) => m.id + ":" + m.posts.map((p) => p.id).join(",")).join("|") + JSON.stringify(S.customPosts());
+
+  /* rebuild and redraw, keeping slides; optionally jump to one post */
+  function refresh(focusId) {
+    const slides = {};
+    document.querySelectorAll(".post").forEach((p) => { slides[p.id.replace(/^post-/, "")] = +p.dataset.slide || 0; });
+    const y = scrollY;
+    buildModel();
+    let target = current && MONTHS.some((m) => m.id === current.id) ? current.id : pickInitial();
+    if (focusId) { const hm = MONTHS.find((m) => m.posts.some((p) => p.id === focusId)); if (hm) target = hm.id; }
+    renderTabs(target);
+    showMonth(target, false, { slides });
+    if (!focusId && deepPending && MONTHS.some((m) => m.posts.some((p) => p.id === deepPending))) { focusId = deepPending; deepPending = null; return refresh(focusId); }
+    if (focusId && $(`#post-${CSS.escape(focusId)}`)) requestAnimationFrame(() => scrollToEl($(`#post-${CSS.escape(focusId)}`)));
+    else scrollTo(0, y);
+  }
+  let lastSig = "";
+  let deepPending = new URLSearchParams(location.search).get("post");
+  let pendingRefresh = false;
+  function maybeRefresh() {
+    const before = lastSig;
+    const now = (buildModel(), signature());
+    lastSig = now;
+    if (now === before) return;
+    const a = document.activeElement;
+    if (a && $("#post-list").contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName)) { pendingRefresh = true; return; }
+    refresh();
   }
 
   /* ---------- months ---------- */
@@ -144,7 +214,7 @@
 
   /* ---------- posts ---------- */
   function captionSource(m, post) {
-    return post.captionFrom ? m.posts.find((p) => p.id === post.captionFrom) || post : post;
+    return post.captionFrom ? POSTS[post.captionFrom] || post : post;
   }
   function autosize(el) { el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px"; }
 
@@ -172,6 +242,7 @@
     const orig = { caption: src.caption || "", hashtags: src.hashtags || "" };
     const ptCaption = pt() ? (ptPost(src).caption || "") : "";
     S.register(post.id, { title: post.title, month: `${m.name} ${m.year}` });
+    const who = (e) => e ? cap1(String(e).split("@")[0]) : "";
     const st = S.get(post.id);
 
     const el = document.createElement("article");
@@ -201,10 +272,16 @@
 
       <div class="copy">
         <div>
-          <p class="label copy__date"><span data-datelabel></span> · ${esc(kind)}${esc(progress)}</p>
+          <p class="label copy__date"><span class="late" data-late hidden></span><span data-datelabel></span> · ${esc(kind)}${esc(progress)}</p>
           <h3 class="copy__title">${esc(field(post, "title"))}</h3>
           ${field(post, "subtitle") ? `<p class="copy__sub">${esc(field(post, "subtitle"))}</p>` : ""}
+          ${post.custom ? `<p class="copy__by">${esc(post.createdBy ? t("np.by", { u: who(post.createdBy) }) : t("np.local"))} <button class="reset" type="button" data-edit>${esc(t("np.edit"))}</button></p>` : ""}
         </div>
+
+        ${post.custom ? `<div class="block">
+          <div class="block__head"><p class="label block__title">${esc(t("np.brief"))}</p>${post.link ? `<a class="reset" href="${esc(post.link)}" target="_blank" rel="noopener">${esc(t("np.ref"))}</a>` : ""}</div>
+          <ol class="brief">${post.brief.map((x, i) => `<li><span class="label">${esc(post.brief.length > 1 ? t("np.slideN", { n: i + 1 }) : t("np.single"))}</span><p>${esc(x) || `<em>${esc(t("np.noBrief"))}</em>`}</p></li>`).join("")}</ol>
+        </div>` : ""}
 
         <div class="block">
           <div class="block__head"><label class="label block__title" for="date-${post.id}">${esc(t("date.label"))}</label><span class="block__note" data-datenote></span><button class="reset" type="button" data-reset-date>${esc(t("restore"))}</button></div>
@@ -214,7 +291,7 @@
         <div class="block">
           <div class="block__head"><p class="label block__title">${esc(t("status.title"))}</p></div>
           <div class="status" role="group" aria-label="${esc(t("status.title"))}">
-            ${["approved", "adjust", "published"].map((v) => `<button type="button" data-v="${v}" aria-pressed="${st.status === v}">${esc(t(`status.${v}`))}</button>`).join("")}
+            ${STATUSES.map((v) => `<button type="button" data-v="${v}" aria-pressed="${st.status === v}">${esc(t(`status.${v}`))}</button>`).join("")}
           </div>
         </div>
 
@@ -256,12 +333,12 @@
       idx = (i + n) % n;
       const [f, a] = slides[idx];
       const html = f
-        ? `<a href="${full(m, f)}" target="_blank" rel="noopener"><img src="${view(f)}" alt="${esc(a)}" width="1080" height="1440" decoding="async"></a>`
+        ? `<a href="${full(post, f)}" target="_blank" rel="noopener"><img src="${view(f)}" alt="${esc(a)}" width="1080" height="1440" decoding="async"></a>`
         : placeholder(idx, n, a);
       if (animate && hasGsap()) {
         gsap.to(frame.firstElementChild || frame, { opacity: 0, duration: .14, onComplete: () => { frame.innerHTML = html; gsap.from(frame.firstElementChild, { opacity: 0, duration: .22 }); } });
       } else frame.innerHTML = html;
-      if (f) { dl.href = full(m, f); dl.removeAttribute("aria-disabled"); dl.classList.remove("is-off"); }
+      if (f) { dl.href = full(post, f); dl.removeAttribute("aria-disabled"); dl.classList.remove("is-off"); }
       else { dl.removeAttribute("href"); dl.setAttribute("aria-disabled", "true"); dl.classList.add("is-off"); }
       const c = $(".count", el); if (c) c.textContent = `${pad(idx + 1)} / ${pad(n)}`;
       el.querySelectorAll(".thumb").forEach((tb, j) => tb.setAttribute("aria-current", j === idx));
@@ -280,6 +357,21 @@
       });
     }
 
+    /* --- late: the publish date has passed and it is not published yet --- */
+    const lateEl = $("[data-late]", el);
+    const drawLate = () => {
+      const d = effDate(post);
+      const now = new Date();
+      const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const late = isISO(d) && d < today && S.get(post.id).status !== "published";
+      lateEl.hidden = !late;
+      el.classList.toggle("is-late", late);
+      if (late) {
+        const days = Math.round((new Date(today + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5);
+        lateEl.textContent = t(days === 1 ? "late.one" : "late.n", { n: days });
+      }
+    };
+
     /* --- publish date (editable; original comes from posts.js) --- */
     const dIn = $(".field--date", el);
     const dLabel = $("[data-datelabel]", el);
@@ -293,24 +385,26 @@
       const moved = d && origDate && d !== origDate;
       dNote.textContent = moved ? t("date.moved", { d: fmtDay(origDate) }) : (post.tentative ? t("date.tentative") : "");
       dReset.hidden = !moved;
+      drawLate();
     };
     drawDate(st.date);
     dIn.addEventListener("change", async () => {
       const v = dIn.value;
       if (!isISO(v)) return;
       drawDate(v);
-      try { await S.setText(post.id, "date", v === origDate ? null : v); toast(t("toast.date"), 1600); }
+      try { await S.setText(post.id, "date", v === origDate ? null : v); toast(t("toast.date"), 1600); lastSig = ""; dIn.blur(); refresh(post.id); }
       catch (e) { drawDate(S.get(post.id).date); fail(e); }
     });
     dReset.addEventListener("click", async () => {
       dIn.value = origDate; drawDate(null);
-      try { await S.setText(post.id, "date", null); toast(t("toast.restored"), 1600); } catch (e) { fail(e); }
+      try { await S.setText(post.id, "date", null); toast(t("toast.restored"), 1600); lastSig = ""; refresh(post.id); } catch (e) { fail(e); }
     });
 
     /* --- status --- */
     const drawStatus = (v) => {
       el.dataset.status = v || "";
       el.querySelectorAll(".status button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === v));
+      drawLate();
     };
     el.querySelectorAll(".status button").forEach((b) => b.addEventListener("click", async () => {
       const before = S.get(post.id).status;
@@ -319,6 +413,7 @@
       try {
         await S.setStatus(post.id, v);
         toast(v ? t("toast.marked", { s: b.textContent.toLowerCase() }) : t("toast.cleared"), 1600);
+        if (v === "design" && before !== "design") notifyDesign(post, effDate(post));
       } catch (e) { drawStatus(before); fail(e); }
     }));
 
@@ -434,7 +529,106 @@
       });
       markEdited();
     }));
+    const editBtn = $("[data-edit]", el);
+    if (editBtn) editBtn.addEventListener("click", () => openPostDialog(post));
     return el;
+  }
+
+  /* ---------- e-mail to Felipe when a post is approved for design ---------- */
+  async function notifyDesign(post, date) {
+    if (!NOTIFY_URL || !S.connected) return;
+    try {
+      const token = await S.idToken();
+      const link = `${location.origin}${location.pathname}?post=${encodeURIComponent(post.id)}`;
+      await fetch(NOTIFY_URL, {
+        method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ token, id: post.id, title: post.title, date, slides: post.slides.length, link }),
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  /* ---------- New post / edit post ---------- */
+  let editing = null;
+  function openPostDialog(post) {
+    editing = post || null;
+    const dlg = $("#newpost");
+    const f = $("#np-form");
+    f.reset();
+    $("[data-np-title]").textContent = t(post ? "np.editTitle" : "np.title");
+    $("[data-np-hint]").textContent = S.connected ? t("np.hintShared") : t("np.hintLocal");
+    $("#np-delete").hidden = !post;
+    $("#np-status-row").hidden = !!post;
+    const src = post || {};
+    f.elements.title.value = src.title || "";
+    f.elements.subtitle.value = src.subtitle || "";
+    f.elements.date.value = post ? effDate(post) : "";
+    const n = post ? post.brief.length : 1;
+    f.elements.format.value = n > 1 ? "carousel" : "single";
+    f.elements.count.value = Math.max(2, n);
+    const st = post ? S.get(post.id) : {};
+    f.elements.caption.value = post ? (typeof st.caption === "string" ? st.caption : src.caption || "") : "";
+    f.elements.hashtags.value = post ? (typeof st.hashtags === "string" ? st.hashtags : src.hashtags || "") : "";
+    f.elements.link.value = src.link || "";
+    drawSlideFields(post ? post.brief : []);
+    $("#np-msg").textContent = "";
+    dlg.showModal();
+    f.elements.title.focus();
+  }
+  function slideCount() {
+    const f = $("#np-form");
+    return f.elements.format.value === "carousel" ? Math.min(20, Math.max(2, +f.elements.count.value || 2)) : 1;
+  }
+  function drawSlideFields(values) {
+    const f = $("#np-form");
+    const box = $("#np-slides");
+    const keep = values || [...box.querySelectorAll("textarea")].map((x) => x.value);
+    const n = slideCount();
+    $("#np-count-wrap").hidden = n === 1;
+    box.innerHTML = Array.from({ length: n }, (_, i) => `<label class="np__slide"><span class="label">${esc(n > 1 ? t("np.slideN", { n: i + 1 }) : t("np.single"))}</span><textarea class="field" rows="2" placeholder="${esc(t("np.slidePh"))}">${esc(keep[i] || "")}</textarea></label>`).join("");
+    void f;
+  }
+  function setupPostDialog() {
+    const dlg = $("#newpost");
+    const f = $("#np-form");
+    const msg = $("#np-msg");
+    $("#newpost-open").addEventListener("click", () => openPostDialog(null));
+    f.elements.format.addEventListener("change", () => drawSlideFields());
+    f.elements.count.addEventListener("input", () => drawSlideFields());
+    $("#np-delete").addEventListener("click", async () => {
+      if (!editing || !confirm(t("np.confirmDel", { t: editing.title }))) return;
+      try { await S.deleteCustom(editing.id); dlg.close(); toast(t("np.deleted"), 2000); lastSig = ""; refresh(); } catch (e) { fail(e); }
+    });
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (e.submitter && e.submitter.value === "cancel") return dlg.close();
+      const el = f.elements;
+      const title = el.title.value.trim();
+      const date = el.date.value;
+      if (!title) { msg.textContent = t("np.needTitle"); return el.title.focus(); }
+      if (!isISO(date)) { msg.textContent = t("np.needDate"); return el.date.focus(); }
+      const slides = [...$("#np-slides").querySelectorAll("textarea")].map((x) => x.value.trim());
+      const data = { title, subtitle: el.subtitle.value.trim(), date, caption: el.caption.value.trim(), hashtags: el.hashtags.value.trim(), slides, link: el.link.value.trim() };
+      msg.textContent = t("save.saving");
+      try {
+        const wasEditing = editing;
+        const id = await S.saveCustom(wasEditing ? wasEditing.id : null, data);
+        if (wasEditing) {
+          // the dialog's text becomes the original; drop older on-page edits and date moves
+          const st = S.get(id);
+          if (typeof st.caption === "string") await S.setText(id, "caption", null);
+          if (typeof st.hashtags === "string") await S.setText(id, "hashtags", null);
+          if (isISO(st.date)) await S.setText(id, "date", null);
+        } else {
+          const status = el.status.value;
+          if (status) await S.setStatus(id, status);
+          if (status === "design") notifyDesign({ id, title, slides }, date);
+        }
+        dlg.close();
+        toast(t(wasEditing ? "np.updated" : "np.created"), 2200);
+        lastSig = "";
+        refresh(id);
+      } catch (x) { msg.textContent = x.message || t("save.failGeneric"); }
+    });
   }
 
   /* ---------- sign-in (e-mail link) ---------- */
@@ -494,13 +688,27 @@
 
   /* ---------- boot ---------- */
   function boot() {
-    if (!MONTHS.length) return;
+    if (!STATIC.length) return;
     applyStatic();
-    const first = pickInitial();
+    buildModel();
+    lastSig = signature();
+    const deep = new URLSearchParams(location.search).get("post");
+    const deepMonth = deep && MONTHS.find((m) => m.posts.some((p) => p.id === deep));
+    const first = deepMonth ? deepMonth.id : pickInitial();
     renderTabs(first);
     showMonth(first, false);
     setupLang();
     setupSync();
+    setupPostDialog();
+    S.on((id) => { if (id === "*" || id === "custom") maybeRefresh(); });
+    $("#post-list").addEventListener("focusout", () => setTimeout(() => {
+      if (pendingRefresh && !$("#post-list").contains(document.activeElement)) { pendingRefresh = false; lastSig = ""; maybeRefresh(); }
+    }, 50));
+    if (deep) setTimeout(() => {
+      const target = $(`#post-${CSS.escape(deep)}`);
+      if (target) { deepPending = null; scrollToEl(target); }
+      else if (!S.connected) toast(t("np.signinToSee"), 5000);
+    }, 600);
     addEventListener("hashchange", () => {
       const id = location.hash.replace("#", "");
       if (current && id !== current.id && MONTHS.some((m) => m.id === id)) showMonth(id, true);

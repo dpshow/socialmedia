@@ -14,3 +14,19 @@ Monthly review page for The Dog & Pony Show social posts: https://dpshow.github.
 2. List each slide as `[null, "what the slide will show"]` while the art is not made. The page shows it as "Artwork in progress", and publishing stays off until every slide has art.
 3. When a piece is ready, put the file in `assets/<folder>/`, run `tools/build-previews.sh <folder>`, and replace `null` with the file name.
 4. Portuguese reading text goes in `posts-pt.js` (optional; missing text falls back to English).
+
+## Posts created on the page
+
+"New post" (top of the page) saves a post to Firestore `socialReviewCustom`
+(or this browser only, when signed out). Posts are grouped by the month of
+their publish date and sorted by date; moving a date moves the post.
+Artwork for a page-created post: put the files in `assets/<folder>/`, run
+`tools/build-previews.sh`, and map them in posts.js:
+
+    window.ART = { "<post id>": { folder: "jan-2027", files: ["a.png", "b.png"], zip: "x.zip" } };
+
+## E-mail when a post is approved for design
+
+`tools/notify-apps-script.gs` is a Google Apps Script web app that e-mails
+felipe@dpshow.com. Deploy it from that account, then paste its URL into
+`NOTIFY_URL` in app.js.
