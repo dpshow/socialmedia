@@ -109,7 +109,7 @@
     },
     on(f) { listeners.add(f); },
   };
-  root.t = (key, vars) => {
+  root.dpT = (key, vars) => {
     let s = (STR[lang] && STR[lang][key]) ?? STR.en[key] ?? key;
     if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
     return s;

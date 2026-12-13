@@ -6,7 +6,7 @@
   const MONTHS = window.MONTHS || [];
   const PT = window.POSTS_PT || { months: {}, posts: {} };
   const L = window.I18N;
-  const t = window.t;
+  const t = window.dpT;
   const S = window.ReviewStore;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

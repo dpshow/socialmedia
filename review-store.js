@@ -90,13 +90,13 @@
       let message = "";
       if (A.isSignInWithEmailLink(auth, location.href)) {
         let email = ls.getItem(EMAIL_KEY);
-        if (!email) email = root.prompt((root.t || ((k) => k))("store.confirmEmail")) || "";
+        if (!email) email = root.prompt((root.dpT || ((k) => k))("store.confirmEmail")) || "";
         try {
           await A.signInWithEmailLink(auth, email.trim().toLowerCase(), location.href);
           ls.removeItem(EMAIL_KEY);
         } catch (e) {
           message = e.code === "auth/invalid-action-code" || e.code === "auth/expired-action-code"
-            ? (root.t || ((k) => k))("store.linkExpired") : (root.t || ((k) => k))("store.signinFailed", { m: e.message });
+            ? (root.dpT || ((k) => k))("store.linkExpired") : (root.dpT || ((k) => k))("store.signinFailed", { m: e.message });
         }
         history.replaceState(null, "", location.pathname + location.hash);
       }
@@ -105,7 +105,7 @@
           stopListening();
           if (u && allowed(u.email)) { user = u.email.toLowerCase(); listen(); }
           else {
-            if (u) { message = (root.t || ((k) => k))("store.notOnList", { e: u.email }); A.signOut(auth); }
+            if (u) { message = (root.dpT || ((k) => k))("store.notOnList", { e: u.email }); A.signOut(auth); }
             user = null;
           }
           emit("*");
@@ -118,7 +118,7 @@
 
     async sendLink(email) {
       email = String(email || "").trim().toLowerCase();
-      if (!allowed(email)) throw new Error((root.t || ((k) => k))("store.notAllowed"));
+      if (!allowed(email)) throw new Error((root.dpT || ((k) => k))("store.notAllowed"));
       const { auth, A } = await load();
       await A.sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname + location.hash, handleCodeInApp: true });
       ls.setItem(EMAIL_KEY, email);
