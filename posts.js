@@ -168,6 +168,28 @@ Ready to see what AI can do with a ringmaster? Start the show at dpshow.com.`,
         hashtags: "#Declauding #TheDogAndPonyShow",
       },
       {
+        id: "gotobob",
+        date: "December 2026",
+        title: "GoTo Bob",
+        subtitle: "Caption and artwork to come. Will is preparing the creative.",
+        slides: [[null, "GoTo Bob artwork"]],
+        caption: "",
+        hashtags: "",
+      },
+      {
+        id: "offsite",
+        date: "December 2026",
+        title: "Team Offsite",
+        subtitle: "Suggested caption, waiting on Gillian’s final version and photo pick.",
+        slides: [[null, "Team offsite photo (Gillian to choose)"]],
+        caption: `We took part of our circus to Santa Barbara for a little brainstorming, a lot of laughs, personalized dog shirts, bike rides, Hitster, and Cards Against Humanity to bridge the Portuguese-English language barrier. (HR was thankfully not invited.)
+
+Between the questionable game answers and some serious conversations about the future of creativity and AI, we were reminded that our greatest asset isn't the latest technology. It's the talented humans behind it.
+
+Same crew. New tricks. Plenty to be thankful for.`,
+        hashtags: "#TheDogAndPonyShow #JoinTheCircus",
+      },
+      {
         id: "q1",
         date: "December 2026",
         title: "Q1 Main Event",

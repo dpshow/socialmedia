@@ -105,6 +105,21 @@ Chamamos isso de Declauding.
 
 Quer ver o que a IA faz com um mestre de cerimônias? Comece o show em dpshow.com.`,
     },
+    gotobob: {
+      date: "Dezembro de 2026",
+      title: "GoTo Bob",
+      subtitle: "Legenda e arte a caminho. O Will está preparando o criativo.",
+    },
+    offsite: {
+      date: "Dezembro de 2026",
+      title: "Encontro da equipe",
+      subtitle: "Sugestão de legenda, esperando a versão final da Gillian e a escolha das fotos.",
+      caption: `Levamos parte do nosso circo para Santa Barbara para um pouco de brainstorming, muitas risadas, camisetas de cachorro personalizadas, passeios de bicicleta, Hitster e Cards Against Humanity para atravessar a barreira entre o português e o inglês. (O RH, felizmente, não foi convidado.)
+
+Entre respostas duvidosas nos jogos e algumas conversas sérias sobre o futuro da criatividade e da IA, lembramos que nosso maior ativo não é a tecnologia mais recente. São as pessoas talentosas por trás dela.
+
+Mesma trupe. Truques novos. Muito pelo que agradecer.`,
+    },
     q1: {
       date: "Dezembro de 2026",
       title: "A atração principal do 1º trimestre",
