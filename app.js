@@ -7,7 +7,7 @@
   const ART = window.ART || {};          // art for posts created on the page: { id: { folder, files: [], zip } }
   /* Apps Script web app that e-mails Felipe when a post is approved for design
      (tools/notify-apps-script.gs). Empty = no e-mail. */
-  const NOTIFY_URL = "";
+  const NOTIFY_URL = "https://script.google.com/macros/s/AKfycbyJH-uo0Bzi-Bu1b85fjN8oL-sPCx5et-ooxKC5hFpf6G1T7KoncP8_3Mcrsjp0vqWpFQ/exec";
   const STATUSES = ["copy", "design", "review", "adjust", "approved", "scheduled", "published"];
   const CHARS = ["bear", "elephant", "monkey"];
   let MONTHS = [];
