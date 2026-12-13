@@ -3,7 +3,7 @@
    Signed out: everything stays in this browser (localStorage).
    Signed in (e-mail link, no password): everything lives in Cloud Firestore in
    the Firebase project dpshow-survey, live for the whole team:
-     socialReviewPosts/{postId}   status + caption/hashtag edits
+     socialReviewPosts/{postId}   steps (approval checklist) + caption/hashtag/date edits
      socialReviewTickets/{auto}   one note/adjustment per doc
      socialReviewCustom/{auto}    posts created on the page (New post)
    Who may sign in is enforced by isSocialReviewer() in
@@ -85,10 +85,10 @@
       if (!user) {
         const s = read(LKEY(id), {});
         const t = (s.tickets || []).map((x, i) => ({ id: x.id || `l${i}`, text: x.text, done: !!x.done, by: "", at: x.at || "" }));
-        return { status: s.status || "", networks: s.networks || [], date: s.date, caption: s.caption, hashtags: s.hashtags, tickets: t };
+        return { steps: s.steps || (s.status ? [s.status] : []), networks: s.networks || [], date: s.date, caption: s.caption, hashtags: s.hashtags, tickets: t };
       }
       const p = posts[id] || {};
-      return { status: p.status || "", networks: p.networks || [], date: p.date, caption: p.caption, hashtags: p.hashtags, tickets: tickets[id] || [] };
+      return { steps: p.steps || (p.status ? [p.status] : []), networks: p.networks || [], date: p.date, caption: p.caption, hashtags: p.hashtags, tickets: tickets[id] || [] };
     },
 
     /* Called once on page load: finishes an e-mail-link sign-in if the URL is
@@ -161,10 +161,11 @@
 
     async signOut() { const { auth, A } = await load(); await A.signOut(auth); },
 
-    async setStatus(id, v) {
-      if (!user) { const s = read(LKEY(id), {}); s.status = v; write(LKEY(id), s); emit(id); return; }
+    /* v = list of checked approval steps */
+    async setSteps(id, v) {
+      if (!user) { const s = read(LKEY(id), {}); s.steps = v; delete s.status; write(LKEY(id), s); emit(id); return; }
       const { db, F } = fb;
-      await F.setDoc(F.doc(db, "socialReviewPosts", id), { status: v, updatedBy: user, updatedAt: F.serverTimestamp() }, { merge: true });
+      await F.setDoc(F.doc(db, "socialReviewPosts", id), { steps: v, status: F.deleteField(), updatedBy: user, updatedAt: F.serverTimestamp() }, { merge: true });
     },
 
     /* list of network keys this post goes to */

@@ -10,6 +10,8 @@
   const NOTIFY_URL = "https://script.google.com/macros/s/AKfycbyJH-uo0Bzi-Bu1b85fjN8oL-sPCx5et-ooxKC5hFpf6G1T7KoncP8_3Mcrsjp0vqWpFQ/exec";
   const STATUSES = ["copy", "design", "review", "adjust", "approved", "scheduled", "published"];
   const CHARS = ["bear", "elephant", "monkey"];
+  /* the furthest checked step colours the card */
+  const topStep = (list) => [...STATUSES].reverse().find((x) => (list || []).includes(x)) || "";
   let MONTHS = [];
   const POSTS = {};
   const PT = window.POSTS_PT || { months: {}, posts: {} };
@@ -248,7 +250,7 @@
     const el = document.createElement("article");
     el.className = "post";
     el.id = `post-${post.id}`;
-    el.dataset.status = st.status || "";
+    el.dataset.status = topStep(st.steps);
 
     const kind = multi ? t("kind.carousel", { n }) : t("kind.single");
     const progress = !ready ? ` · ${t("art.progress", { made, n })}` : "";
@@ -291,7 +293,7 @@
         <div class="block">
           <div class="block__head"><p class="label block__title">${esc(t("status.title"))}</p></div>
           <div class="status" role="group" aria-label="${esc(t("status.title"))}">
-            ${STATUSES.map((v) => `<button type="button" data-v="${v}" aria-pressed="${st.status === v}">${esc(t(`status.${v}`))}</button>`).join("")}
+            ${STATUSES.map((v) => `<button type="button" role="checkbox" data-v="${v}" aria-checked="${st.steps.includes(v)}" aria-pressed="${st.steps.includes(v)}">${esc(t(`status.${v}`))}</button>`).join("")}
           </div>
         </div>
 
@@ -357,13 +359,15 @@
       });
     }
 
+    let shownSteps = st.steps.slice();
+    const curSteps = () => shownSteps;
     /* --- late: the publish date has passed and it is not published yet --- */
     const lateEl = $("[data-late]", el);
     const drawLate = () => {
       const d = effDate(post);
       const now = new Date();
       const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-      const late = isISO(d) && d < today && S.get(post.id).status !== "published";
+      const late = isISO(d) && d < today && !curSteps().includes("published");
       lateEl.hidden = !late;
       el.classList.toggle("is-late", late);
       if (late) {
@@ -401,19 +405,25 @@
     });
 
     /* --- status --- */
-    const drawStatus = (v) => {
-      el.dataset.status = v || "";
-      el.querySelectorAll(".status button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === v));
+    const drawStatus = (list) => {
+      shownSteps = (list || []).slice();
+      el.dataset.status = topStep(shownSteps);
+      el.querySelectorAll(".status button").forEach((x) => {
+        const on = shownSteps.includes(x.dataset.v);
+        x.setAttribute("aria-pressed", on); x.setAttribute("aria-checked", on);
+      });
       drawLate();
     };
     el.querySelectorAll(".status button").forEach((b) => b.addEventListener("click", async () => {
-      const before = S.get(post.id).status;
-      const v = before === b.dataset.v ? "" : b.dataset.v;
-      drawStatus(v);
+      const before = shownSteps.slice();
+      const k = b.dataset.v;
+      const on = !before.includes(k);
+      const next = STATUSES.filter((x) => (x === k ? on : before.includes(x)));
+      drawStatus(next);
       try {
-        await S.setStatus(post.id, v);
-        toast(v ? t("toast.marked", { s: b.textContent.toLowerCase() }) : t("toast.cleared"), 1600);
-        if (v === "design" && before !== "design") notifyDesign(post, effDate(post));
+        await S.setSteps(post.id, next);
+        toast(t(on ? "toast.checked" : "toast.unchecked", { s: b.textContent }), 1600);
+        if (k === "design" && on) notifyDesign(post, effDate(post));
       } catch (e) { drawStatus(before); fail(e); }
     }));
 
@@ -518,7 +528,7 @@
     unsubs.push(S.on((id) => {
       if (id !== "*" && id !== post.id) return;
       const now = S.get(post.id);
-      drawStatus(now.status);
+      drawStatus(now.steps);
       drawNets(now.networks);
       drawDate(now.date);
       drawTickets();
@@ -625,7 +635,7 @@
           if (isISO(st.date)) await S.setText(id, "date", null);
         } else {
           const status = el.status.value;
-          if (status) await S.setStatus(id, status);
+          if (status) await S.setSteps(id, status === "design" ? ["copy", "design"] : [status]);
           if (status === "design") notifyDesign({ id, title, slides }, date);
         }
         dlg.close();
