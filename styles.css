@@ -173,6 +173,13 @@ ul{margin:0;padding:0;list-style:none}
 .status button[data-v="review"][aria-pressed="true"]{background:var(--red-dark)}
 .status button[data-v="scheduled"][aria-pressed="true"]{background:#2f5d8a}
 .post[data-status="design"]{border-color:var(--red-dark)}
+/* signed out */
+.ro-bar{background:var(--maroon);color:var(--paper)}
+.ro-bar[hidden]{display:none}
+.ro-bar__row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px}
+.ro-bar p{margin:0;font-size:15px;line-height:1.4}
+.is-readonly .post .status button,.is-readonly .post .nets,.is-readonly .post .newticket,.is-readonly .post textarea.field,.is-readonly .post .field--date{cursor:not-allowed}
+.is-readonly .post textarea.field,.is-readonly .post .field--date{background:var(--paper-2)}
 /* late */
 .late{display:inline-block;margin-right:10px;padding:3px 8px 2px;border-radius:3px;background:var(--red);color:var(--white);letter-spacing:.02em;vertical-align:1px}
 .late[hidden]{display:none}

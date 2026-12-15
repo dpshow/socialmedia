@@ -1,5 +1,8 @@
 /**
- * D&P Social Review — e-mail when a post is "Approved for design".
+ * D&P Social Review — e-mails when a review step is checked.
+ *   "design"   (Approved for design) → Felipe
+ *   "approved" (Approved, ready to schedule) → Felipe and Anne
+ * Whoever checked the step does not get their own e-mail.
  *
  * Runs as a Google Apps Script web app in Felipe's account (felipe@dpshow.com)
  * and sends the e-mail from that account. The review page calls it with the
@@ -10,7 +13,10 @@
  * New deployment → type "Web app", Execute as "Me", Who has access "Anyone"
  * → Deploy → authorize → copy the web app URL into NOTIFY_URL in app.js.
  */
-const TO = "felipe@dpshow.com";
+const EVENTS = {
+  design: { to: ["felipe@dpshow.com"], subject: "Approved for design: ", line: "was approved for design" },
+  approved: { to: ["felipe@dpshow.com", "anne@dpshow.com"], subject: "Approved: ", line: "was approved and is ready to schedule" },
+};
 const API_KEY = "AIzaSyDe77Ji9w5hEiVEazM668nD80ZxnoXQo6o"; // public web key of dpshow-survey
 const REVIEWERS = ["anne@dpshow.com", "gillian@dpshow.com", "felipe@dpshow.com"];
 
@@ -20,6 +26,9 @@ function doPost(e) {
     const who = verify_(body.token);
     if (!who) return out_({ ok: false, error: "not allowed" });
 
+    const ev = EVENTS[body.event] || EVENTS.design;
+    const to = ev.to.filter((x) => x !== who);
+    if (!to.length) return out_({ ok: true, skipped: "no recipients" });
     const title = String(body.title || "Untitled post").slice(0, 200);
     const date = String(body.date || "").slice(0, 10);
     const slides = Number(body.slides) || 1;
@@ -30,10 +39,10 @@ function doPost(e) {
     const format = slides > 1 ? slides + "-slide carousel" : "single post";
 
     MailApp.sendEmail({
-      to: TO,
-      subject: "Approved for design: " + title,
+      to: to.join(","),
+      subject: ev.subject + title,
       htmlBody:
-        "<p><b>" + esc_(title) + "</b> was approved for design by " + esc_(by) + ".</p>" +
+        "<p><b>" + esc_(title) + "</b> " + ev.line + " by " + esc_(by) + ".</p>" +
         "<p>Publish date: " + esc_(when) + "<br>Format: " + esc_(format) + "</p>" +
         '<p><a href="' + esc_(link) + '">Open the post on the review page</a></p>',
       name: "D&P Social Review",
@@ -45,6 +54,8 @@ function doPost(e) {
 }
 
 /* Returns the reviewer's e-mail if the Firebase ID token is valid, else "". */
+function doGet() { return out_({ ok: true, version: 2 }); }
+
 function verify_(token) {
   if (!token) return "";
   const res = UrlFetchApp.fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + API_KEY, {

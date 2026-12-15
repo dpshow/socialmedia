@@ -7,6 +7,8 @@
   const ART = window.ART || {};          // art for posts created on the page: { id: { folder, files: [], zip } }
   /* Apps Script web app that e-mails Felipe when a post is approved for design
      (tools/notify-apps-script.gs). Empty = no e-mail. */
+  /* 1 = the deployed script only knows "design"; 2 = it also e-mails Felipe + Anne on "approved" */
+  const NOTIFY_V = 1;
   const NOTIFY_URL = "https://script.google.com/macros/s/AKfycbyJH-uo0Bzi-Bu1b85fjN8oL-sPCx5et-ooxKC5hFpf6G1T7KoncP8_3Mcrsjp0vqWpFQ/exec";
   const STATUSES = ["copy", "design", "review", "adjust", "approved", "scheduled", "published"];
   const CHARS = ["bear", "elephant", "monkey"];
@@ -425,7 +427,7 @@
       try {
         await S.setSteps(post.id, next);
         toast(t(on ? "toast.checked" : "toast.unchecked", { s: b.textContent }), 1600);
-        if (k === "design" && on) notifyDesign(post, effDate(post));
+        if (on && (k === "design" || k === "approved")) notifyDesign(post, effDate(post), k);
       } catch (e) { drawStatus(before); fail(e); }
     }));
 
@@ -541,6 +543,7 @@
       });
       markEdited();
     }));
+    if (!S.connected) el.querySelectorAll("textarea.field, .field--date").forEach((x) => { x.readOnly = true; });
     const refsBox = $("[data-refs]", el);
     const drawRefs = () => {
       if (!refsBox) return;
@@ -599,14 +602,15 @@
   }
 
   /* ---------- e-mail to Felipe when a post is approved for design ---------- */
-  async function notifyDesign(post, date) {
+  async function notifyDesign(post, date, event = "design") {
     if (!NOTIFY_URL || !S.connected) return;
+    if (event !== "design" && NOTIFY_V < 2) return;
     try {
       const token = await S.idToken();
       const link = `${location.origin}${location.pathname}?post=${encodeURIComponent(post.id)}`;
       await fetch(NOTIFY_URL, {
         method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ token, id: post.id, title: post.title, date, slides: post.slides.length, link }),
+        body: JSON.stringify({ token, event, id: post.id, title: post.title, date, slides: post.slides.length, link }),
       });
     } catch (e) { console.error(e); }
   }
@@ -742,6 +746,39 @@
   }
 
   /* ---------- sign-in (e-mail link) ---------- */
+  function openSignin(note) {
+    const dlg = $("#signin");
+    if (dlg.open) return;
+    $("#signin-msg").textContent = note || "";
+    dlg.showModal();
+    $("#signin-email").focus();
+  }
+  /* signed out = look, copy and download only; anything that changes the review asks to sign in */
+  function setupReadOnly() {
+    const bar = $("#ro-bar");
+    let wasConnected = false; // the page first renders as signed out
+    const sync = () => {
+      document.body.classList.toggle("is-readonly", !S.connected);
+      bar.hidden = S.connected;
+      if (wasConnected !== S.connected) { lastSig = ""; refresh(); }
+      wasConnected = S.connected;
+    };
+    $("#ro-signin").addEventListener("click", () => openSignin(""));
+    const EDIT = ".post .status button, .post .nets label, .post .newticket, .post [data-edit], .post [data-delpost], .post .reset, .post .ticket input, .post .ticket__del, .post textarea.field, .post .field--date, #newpost-open";
+    document.addEventListener("click", (e) => {
+      if (S.connected || S.starting) return;
+      const tgt = e.target.closest(EDIT);
+      if (!tgt || tgt.closest("a[href]")) return;
+      e.preventDefault(); e.stopPropagation();
+      openSignin(t("ro.ask"));
+    }, true);
+    S.on((id) => {
+      if (id === "*") sync();
+      if (typeof id === "string" && id.startsWith("migrated:")) toast(t("store.migrated", { n: id.split(":")[1] }), 6000);
+    });
+    return sync;
+  }
+
   function setupSync() {
     const box = $("#sync");
     const dlg = $("#signin");
@@ -754,7 +791,7 @@
       $("button", box).addEventListener("click", () => {
         if (S.connected) {
           if (confirm(t("sync.confirmOut"))) S.signOut().then(() => toast(t("sync.out"))).catch(fail);
-        } else { msg.textContent = ""; dlg.showModal(); input.focus(); }
+        } else openSignin("");
       });
     };
     $("#signin-form").addEventListener("submit", async (e) => {
@@ -772,6 +809,7 @@
     S.on((id) => { if (id === "*") draw(); });
     L.on(draw);
     S.start().then((m) => {
+      S.starting = false;
       if (m) toast(m, 6000);
       else if (S.connected && sessionStorage.getItem("dp-sr-welcomed") !== S.user) {
         sessionStorage.setItem("dp-sr-welcomed", S.user);
@@ -808,6 +846,8 @@
     renderTabs(first);
     showMonth(first, false);
     setupLang();
+    S.starting = true;
+    setupReadOnly();
     setupSync();
     setupPostDialog();
     S.on((id) => { if (id === "*" || id === "custom") maybeRefresh(); });

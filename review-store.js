@@ -85,6 +85,64 @@
   }
   function stopListening() { unsubs.forEach((u) => u()); unsubs = []; posts = {}; tickets = {}; custom = []; refs = {}; }
 
+  /* Work done while signed out lives only in this browser. On sign-in, move it
+     to the team's Firestore so nothing looks "erased": steps are merged, text
+     and dates fill in only what the team copy does not have yet, notes and
+     page-created posts are added. Returns how many posts were moved. */
+  async function migrateLocal() {
+    const { db, F } = fb;
+    const keys = [];
+    for (let i = 0; i < ls.length; i++) {
+      const k = ls.key(i);
+      if (k && k.startsWith("dp-social-review:") && !/:(lang|email-for-link)$/.test(k)) keys.push(k);
+    }
+    if (!keys.length) return 0;
+    let moved = 0;
+    const customKey = "dp-social-review:custom";
+    const localCustom = read(customKey, []);
+    const idMap = {};
+    for (const c of localCustom) {
+      if (!c || !c.title || !c.date) continue;
+      const ref = await F.addDoc(F.collection(db, "socialReviewCustom"), {
+        title: String(c.title).slice(0, 200), subtitle: String(c.subtitle || "").slice(0, 400), date: c.date,
+        caption: String(c.caption || "").slice(0, 6000), hashtags: String(c.hashtags || "").slice(0, 1000),
+        slides: (c.slides && c.slides.length ? c.slides : [""]).slice(0, 20).map((x) => String(x || "").slice(0, 1500)),
+        links: (c.links || (c.link ? [c.link] : [])).slice(0, 10), link: "",
+        createdBy: user, createdAt: F.serverTimestamp(), updatedBy: user, updatedAt: F.serverTimestamp(),
+      });
+      idMap[c.id] = ref.id; moved++;
+    }
+    ls.removeItem(customKey);
+    for (const k of keys) {
+      if (k === customKey) continue;
+      const local = read(k, null);
+      if (!local || typeof local !== "object") { ls.removeItem(k); continue; }
+      const id = idMap[k.slice("dp-social-review:".length)] || k.slice("dp-social-review:".length);
+      const snap = await F.getDoc(F.doc(db, "socialReviewPosts", id));
+      const team = snap.exists() ? snap.data() : {};
+      const patch = {};
+      const STEPS = ["copy", "design", "review", "adjust", "approved", "scheduled", "published"];
+      const mine = local.steps || (local.status ? [local.status] : []);
+      const theirs = team.steps || (team.status ? [team.status] : []);
+      const merged = STEPS.filter((x) => mine.includes(x) || theirs.includes(x));
+      if (merged.length !== theirs.length) { patch.steps = merged; if ("status" in team) patch.status = F.deleteField(); }
+      if (Array.isArray(local.networks) && local.networks.length && !(team.networks || []).length) patch.networks = local.networks;
+      if (local.date && !team.date) patch.date = local.date;
+      if (typeof local.caption === "string" && typeof team.caption !== "string") patch.caption = local.caption.slice(0, 6000);
+      if (typeof local.hashtags === "string" && typeof team.hashtags !== "string") patch.hashtags = local.hashtags.slice(0, 1000);
+      if (Object.keys(patch).length) {
+        await F.setDoc(F.doc(db, "socialReviewPosts", id), { ...patch, updatedBy: user, updatedAt: F.serverTimestamp() }, { merge: true });
+      }
+      for (const tk of local.tickets || []) {
+        if (!tk || !tk.text) continue;
+        await F.addDoc(F.collection(db, "socialReviewTickets"), { post: id, text: String(tk.text).slice(0, 4000), done: false, by: user, at: F.serverTimestamp() });
+      }
+      if (Object.keys(patch).length || (local.tickets || []).length) moved++;
+      ls.removeItem(k);
+    }
+    return moved;
+  }
+
   const allowed = (email) => REVIEWERS.includes(String(email || "").toLowerCase());
 
   const store = {
@@ -124,7 +182,10 @@
       await new Promise((res) => {
         const off = A.onAuthStateChanged(auth, (u) => {
           stopListening();
-          if (u && allowed(u.email)) { user = u.email.toLowerCase(); listen(); }
+          if (u && allowed(u.email)) {
+            user = u.email.toLowerCase(); listen();
+            migrateLocal().then((n) => { if (n) emit("migrated:" + n); }).catch((e) => console.error("migrate", e));
+          }
           else {
             if (u) { message = (root.dpT || ((k) => k))("store.notOnList", { e: u.email }); A.signOut(auth); }
             user = null;
