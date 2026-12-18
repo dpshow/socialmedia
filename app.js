@@ -341,7 +341,7 @@
       const [f, a] = slides[idx];
       const html = f
         ? (isVideo(f)
-          ? `<video src="${full(post, f)}" poster="${view(f)}" aria-label="${esc(a)}" autoplay muted loop playsinline preload="metadata" width="1080" height="1440"></video>`
+          ? `<video src="${full(post, f)}" poster="${view(f)}" aria-label="${esc(a)}" autoplay muted loop playsinline preload="metadata" width="1080" height="1440"></video><button class="sound" type="button" data-sound aria-pressed="false" aria-label="${esc(t("video.sound"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound__on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sound__off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`
           : `<a href="${full(post, f)}" target="_blank" rel="noopener"><img src="${view(f)}" alt="${esc(a)}" width="1080" height="1440" decoding="async"></a>`)
         : placeholder(idx, n, a);
       if (animate && hasGsap()) {
@@ -353,6 +353,15 @@
       el.querySelectorAll(".thumb").forEach((tb, j) => tb.setAttribute("aria-current", j === idx));
       const nx = slides[idx + 1]; if (nx && nx[0]) new Image().src = view(nx[0]);
     }
+    frame.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sound]");
+      if (!b) return;
+      const v = $("video", frame);
+      if (!v) return;
+      v.muted = !v.muted;
+      if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); }
+      b.setAttribute("aria-pressed", String(!v.muted));
+    });
     paint(Math.min(startIdx, n - 1), false);
     el.dataset.slide = idx;
     const go = (i) => { paint(i, true); el.dataset.slide = idx; };

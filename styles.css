@@ -180,6 +180,13 @@ ul{margin:0;padding:0;list-style:none}
 .ro-bar p{margin:0;font-size:15px;line-height:1.4}
 .is-readonly .post .status button,.is-readonly .post .nets,.is-readonly .post .newticket,.is-readonly .post textarea.field,.is-readonly .post .field--date{cursor:not-allowed}
 .is-readonly .post textarea.field,.is-readonly .post .field--date{background:var(--paper-2)}
+/* video sound */
+.sound{position:absolute;right:12px;bottom:12px;z-index:3;display:grid;place-items:center;width:40px;height:40px;border-radius:5px;background:var(--acid);color:var(--red-dark);border:.5px solid var(--red-dark);box-shadow:3px 3px 0 0 rgba(0,0,0,.25);cursor:pointer;padding:0}
+.sound svg{width:22px;height:22px;fill:currentColor}
+.sound .sound__on{display:none}
+.sound[aria-pressed="true"] .sound__on{display:inline}
+.sound[aria-pressed="true"] .sound__off{display:none}
+.sound:hover{background:var(--red);color:var(--acid)}
 /* late */
 .late{display:inline-block;margin-right:10px;padding:3px 8px 2px;border-radius:3px;background:var(--red);color:var(--white);letter-spacing:.02em;vertical-align:1px}
 .late[hidden]{display:none}
