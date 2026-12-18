@@ -232,7 +232,7 @@ From our circus to yours, wishing you a wonderful holiday season and a spectacul
       {
         id: "newyear",
         date: "2026-12-31",
-        title: "New Year. New Tricks. Same Humans.",
+        title: "New Year. New Tricks. Same Humans. · static",
         subtitle: "New Year’s Eve post · static version.",
         slides: [["PostNewYear.jpg", "New year. New tricks. Same humans."]],
         caption: `Our 2027 resolutions, in no particular order:
@@ -247,6 +247,14 @@ New tools. New possibilities. Same ridiculously talented humans behind the scene
 
 Happy New Year from The Dog & Pony Show. What's on your list?`,
         hashtags: "#TheDogAndPonyShow",
+      },
+      {
+        id: "newyear-animated",
+        date: "2026-12-31",
+        title: "New Year. New Tricks. Same Humans. · animated",
+        subtitle: "New Year’s Eve post · animated version (7-second loop). Same caption as the static one.",
+        slides: [["PostNewYearAnim.mp4", "New year. New tricks. Same humans. Animated"]],
+        captionFrom: "newyear",
       },
     ],
   },

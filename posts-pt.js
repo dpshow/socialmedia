@@ -128,7 +128,7 @@ Do nosso circo para o seu, desejamos boas festas e um 2027 espetacular.`,
       subtitle: "Post de fim de ano · versão animada (loop de 7 segundos). Mesma legenda da versão estática.",
     },
     newyear: {
-      title: "Ano novo. Truques novos. Os mesmos humanos.",
+      title: "Ano novo. Truques novos. Os mesmos humanos. · estático",
       subtitle: "Post de Réveillon · versão estática.",
       caption: `Nossas resoluções para 2027, sem ordem de importância:
 
@@ -141,6 +141,10 @@ Do nosso circo para o seu, desejamos boas festas e um 2027 espetacular.`,
 Ferramentas novas. Possibilidades novas. Os mesmos humanos ridiculamente talentosos por trás das cortinas.
 
 Feliz Ano Novo da The Dog & Pony Show. O que está na sua lista?`,
+    },
+    "newyear-animated": {
+      title: "Ano novo. Truques novos. Os mesmos humanos. · animado",
+      subtitle: "Post de Réveillon · versão animada (loop de 7 segundos). Mesma legenda da versão estática.",
     },
     q1: {
       title: "A atração principal do 1º trimestre",
