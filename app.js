@@ -270,7 +270,8 @@
         ${multi ? `<div class="count" aria-live="polite"></div>
         <ul class="thumbs" style="--n:${n}">${slides.map(([f, a], i) => `<li><button class="thumb${f ? "" : " thumb--pending"}" type="button" data-i="${i}" aria-label="${esc(t("slide.n", { n: i + 1, a: a || t("art.pending") }))}" aria-current="false">${f ? `<img src="${thumb(f)}" alt="" loading="lazy" width="240" height="320">` : `<span>${pad(i + 1)}</span>`}</button></li>`).join("")}</ul>` : ""}
         <div class="downloads">
-          <a class="btn btn--acid" data-dl-slide download>${esc(multi ? t("dl.slide") : (isVideo(slides[0][0]) ? t("dl.video") : t("dl.art")))}</a>
+          <a class="btn btn--acid" data-dl-slide download>${esc(multi ? t("dl.slide") : (isVideo(slides[0][0]) ? (post.silent ? t("dl.videoAudio") : t("dl.video")) : t("dl.art")))}</a>
+          ${post.silent ? `<a class="btn" href="${full(post, post.silent)}" download>${esc(t("dl.videoSilent"))}</a>` : ""}
           ${multi && post.zip && ready ? `<a class="btn" href="assets/downloads/${post.zip}" download>${esc(t("dl.carousel", { n }))}</a>` : ""}
         </div>
       </div></div>

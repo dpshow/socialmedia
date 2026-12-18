@@ -125,7 +125,7 @@ Do nosso circo para o seu, desejamos boas festas e um 2027 espetacular.`,
     },
     "holidays-animated": {
       title: "Do nosso circo para o seu · animado",
-      subtitle: "Post de fim de ano · versão animada (loop de 7 segundos). Mesma legenda da versão estática.",
+      subtitle: "Post de fim de ano · versão animada (loop de 7 segundos), com e sem áudio. Mesma legenda da versão estática.",
     },
     newyear: {
       title: "Ano novo. Truques novos. Os mesmos humanos. · estático",
@@ -144,7 +144,7 @@ Feliz Ano Novo da The Dog & Pony Show. O que está na sua lista?`,
     },
     "newyear-animated": {
       title: "Ano novo. Truques novos. Os mesmos humanos. · animado",
-      subtitle: "Post de Réveillon · versão animada (loop de 7 segundos). Mesma legenda da versão estática.",
+      subtitle: "Post de Réveillon · versão animada (loop de 7 segundos), com e sem áudio. Mesma legenda da versão estática.",
     },
     q1: {
       title: "A atração principal do 1º trimestre",
