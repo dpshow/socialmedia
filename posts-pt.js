@@ -113,7 +113,7 @@ Entre respostas duvidosas nos jogos e algumas conversas sérias sobre o futuro d
 Mesma trupe. Truques novos. Muito pelo que agradecer.`,
     },
     holidays: {
-      title: "Do nosso circo para o seu",
+      title: "Do nosso circo para o seu · estático",
       subtitle: "Post de fim de ano · versão estática. Marcar a Gillian internamente quando estiver no ar, para ela compartilhar com uma mensagem pessoal curta.",
       caption: `Que ano debaixo da lona!
 
@@ -122,6 +122,10 @@ Truques novos. Ferramentas novas. Alguns macacos voadores. E um monte de gente m
 Aos nossos clientes: obrigado por confiarem a nós seus maiores momentos, seus menores detalhes e tudo o que fica no meio.
 
 Do nosso circo para o seu, desejamos boas festas e um 2027 espetacular.`,
+    },
+    "holidays-animated": {
+      title: "Do nosso circo para o seu · animado",
+      subtitle: "Post de fim de ano · versão animada (loop de 7 segundos). Mesma legenda da versão estática.",
     },
     newyear: {
       title: "Ano novo. Truques novos. Os mesmos humanos.",

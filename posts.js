@@ -209,7 +209,7 @@ So, what's headlining your show in 2027?`,
       {
         id: "holidays",
         date: "2026-12-22",
-        title: "From Our Circus to Yours",
+        title: "From Our Circus to Yours · static",
         subtitle: "Holiday post · static version. Tag Gillian internally when it’s live so she can share it with a short personal message.",
         slides: [["PostHolidays.jpg", "From our circus to yours. Happy holidays!"]],
         caption: `What a year under the big top!
@@ -220,6 +220,14 @@ To our clients, thank you for trusting us with your biggest moments, your smalle
 
 From our circus to yours, wishing you a wonderful holiday season and a spectacular 2027.`,
         hashtags: "#TheDogAndPonyShow",
+      },
+      {
+        id: "holidays-animated",
+        date: "2026-12-22",
+        title: "From Our Circus to Yours · animated",
+        subtitle: "Holiday post · animated version (7-second loop). Same caption as the static one.",
+        slides: [["PostChristmas.mp4", "From our circus to yours. Happy holidays! Animated"]],
+        captionFrom: "holidays",
       },
       {
         id: "newyear",

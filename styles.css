@@ -116,7 +116,7 @@ ul{margin:0;padding:0;list-style:none}
 .holder__frame{position:absolute;inset:0;border-radius:6px;overflow:hidden;background:transparent;box-shadow:8px 8px 0 0 var(--shadow-2)}
 .holder__frame::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px var(--red-dark);pointer-events:none}
 .holder__frame a{display:block;width:100%;height:100%}
-.holder__frame img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.holder__frame img,.holder__frame video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .arrow{
   position:absolute;top:50%;z-index:2;display:grid;place-items:center;
   width:52px;height:52px;border-radius:5px;cursor:pointer;

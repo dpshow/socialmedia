@@ -53,6 +53,7 @@
   const full = (p, f) => `assets/${p._folder}/${f}`;
   const view = (f) => `assets/view/${base(f)}.webp`;
   const thumb = (f) => `assets/thumb/${base(f)}.webp`;
+  const isVideo = (f) => /\.(mp4|mov|webm)$/i.test(f || "");
 
   /* ---------- toast / clipboard / download ---------- */
   let toastTimer;
@@ -254,7 +255,7 @@
     el.id = `post-${post.id}`;
     el.dataset.status = topStep(st.steps);
 
-    const kind = multi ? t("kind.carousel", { n }) : t("kind.single");
+    const kind = multi ? t("kind.carousel", { n }) : (isVideo(slides[0][0]) ? t("kind.video") : t("kind.single"));
     const progress = !ready ? ` · ${t("art.progress", { made, n })}` : "";
 
     el.innerHTML = `
@@ -269,7 +270,7 @@
         ${multi ? `<div class="count" aria-live="polite"></div>
         <ul class="thumbs" style="--n:${n}">${slides.map(([f, a], i) => `<li><button class="thumb${f ? "" : " thumb--pending"}" type="button" data-i="${i}" aria-label="${esc(t("slide.n", { n: i + 1, a: a || t("art.pending") }))}" aria-current="false">${f ? `<img src="${thumb(f)}" alt="" loading="lazy" width="240" height="320">` : `<span>${pad(i + 1)}</span>`}</button></li>`).join("")}</ul>` : ""}
         <div class="downloads">
-          <a class="btn btn--acid" data-dl-slide download>${esc(multi ? t("dl.slide") : t("dl.art"))}</a>
+          <a class="btn btn--acid" data-dl-slide download>${esc(multi ? t("dl.slide") : (isVideo(slides[0][0]) ? t("dl.video") : t("dl.art")))}</a>
           ${multi && post.zip && ready ? `<a class="btn" href="assets/downloads/${post.zip}" download>${esc(t("dl.carousel", { n }))}</a>` : ""}
         </div>
       </div></div>
@@ -339,7 +340,9 @@
       idx = (i + n) % n;
       const [f, a] = slides[idx];
       const html = f
-        ? `<a href="${full(post, f)}" target="_blank" rel="noopener"><img src="${view(f)}" alt="${esc(a)}" width="1080" height="1440" decoding="async"></a>`
+        ? (isVideo(f)
+          ? `<video src="${full(post, f)}" poster="${view(f)}" aria-label="${esc(a)}" autoplay muted loop playsinline preload="metadata" width="1080" height="1440"></video>`
+          : `<a href="${full(post, f)}" target="_blank" rel="noopener"><img src="${view(f)}" alt="${esc(a)}" width="1080" height="1440" decoding="async"></a>`)
         : placeholder(idx, n, a);
       if (animate && hasGsap()) {
         gsap.to(frame.firstElementChild || frame, { opacity: 0, duration: .14, onComplete: () => { frame.innerHTML = html; gsap.from(frame.firstElementChild, { opacity: 0, duration: .22 }); } });
