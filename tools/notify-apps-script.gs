@@ -1,6 +1,7 @@
 /**
  * D&P Social Review — e-mails when a review step is checked.
  *   "design"   (Approved for design) → Felipe
+ *   "review"   (Ready for QC: artwork is on the page) → Gillian and Anne
  *   "approved" (Approved, ready to schedule) → Felipe and Anne
  * Whoever checked the step does not get their own e-mail.
  *
@@ -15,6 +16,7 @@
  */
 const EVENTS = {
   design: { to: ["felipe@dpshow.com"], subject: "Approved for design: ", line: "was approved for design" },
+  review: { to: ["gillian@dpshow.com", "anne@dpshow.com"], subject: "Ready for QC: ", line: "is ready for QC: the artwork is on the review page. Marked" },
   approved: { to: ["felipe@dpshow.com", "anne@dpshow.com"], subject: "Approved: ", line: "was approved and is ready to schedule" },
 };
 const API_KEY = "AIzaSyDe77Ji9w5hEiVEazM668nD80ZxnoXQo6o"; // public web key of dpshow-survey
@@ -54,7 +56,7 @@ function doPost(e) {
 }
 
 /* Returns the reviewer's e-mail if the Firebase ID token is valid, else "". */
-function doGet() { return out_({ ok: true, version: 2 }); }
+function doGet() { return out_({ ok: true, version: 3 }); }
 
 function verify_(token) {
   if (!token) return "";

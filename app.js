@@ -8,7 +8,7 @@
   /* Apps Script web app that e-mails Felipe when a post is approved for design
      (tools/notify-apps-script.gs). Empty = no e-mail. */
   /* 1 = the deployed script only knows "design"; 2 = it also e-mails Felipe + Anne on "approved" */
-  const NOTIFY_V = 2;
+  const NOTIFY_V = 2; // set to 3 once the script that e-mails Gillian + Anne on "review" is deployed
   const NOTIFY_URL = "https://script.google.com/macros/s/AKfycbyJH-uo0Bzi-Bu1b85fjN8oL-sPCx5et-ooxKC5hFpf6G1T7KoncP8_3Mcrsjp0vqWpFQ/exec";
   const STATUSES = ["copy", "design", "review", "adjust", "approved", "scheduled", "published"];
   const CHARS = ["bear", "elephant", "monkey"];
@@ -439,7 +439,7 @@
       try {
         await S.setSteps(post.id, next);
         toast(t(on ? "toast.checked" : "toast.unchecked", { s: b.textContent }), 1600);
-        if (on && (k === "design" || k === "approved")) notifyDesign(post, effDate(post), k);
+        if (on && (k === "design" || k === "approved" || k === "review")) notifyDesign(post, effDate(post), k);
       } catch (e) { drawStatus(before); fail(e); }
     }));
 
@@ -617,6 +617,7 @@
   async function notifyDesign(post, date, event = "design") {
     if (!NOTIFY_URL || !S.connected) return;
     if (event !== "design" && NOTIFY_V < 2) return;
+    if (event === "review" && NOTIFY_V < 3) return;
     try {
       const token = await S.idToken();
       const link = `${location.origin}${location.pathname}?post=${encodeURIComponent(post.id)}`;
