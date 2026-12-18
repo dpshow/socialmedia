@@ -8,7 +8,7 @@
   /* Apps Script web app that e-mails Felipe when a post is approved for design
      (tools/notify-apps-script.gs). Empty = no e-mail. */
   /* 1 = the deployed script only knows "design"; 2 = it also e-mails Felipe + Anne on "approved" */
-  const NOTIFY_V = 2; // set to 3 once the script that e-mails Gillian + Anne on "review" is deployed
+  const NOTIFY_V = 3;
   const NOTIFY_URL = "https://script.google.com/macros/s/AKfycbyJH-uo0Bzi-Bu1b85fjN8oL-sPCx5et-ooxKC5hFpf6G1T7KoncP8_3Mcrsjp0vqWpFQ/exec";
   const STATUSES = ["copy", "design", "review", "adjust", "approved", "scheduled", "published"];
   const CHARS = ["bear", "elephant", "monkey"];
