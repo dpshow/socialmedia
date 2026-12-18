@@ -206,6 +206,40 @@ Whether you've got one big production or a whole season of them, we're here to h
 So, what's headlining your show in 2027?`,
         hashtags: "",
       },
+      {
+        id: "holidays",
+        date: "2026-12-22",
+        title: "From Our Circus to Yours",
+        subtitle: "Holiday post · static version. Tag Gillian internally when it’s live so she can share it with a short personal message.",
+        slides: [["PostHolidays.jpg", "From our circus to yours. Happy holidays!"]],
+        caption: `What a year under the big top!
+
+New tricks. New tools. A few flying monkeys. And a whole lot of wonderful people who made it all worthwhile.
+
+To our clients, thank you for trusting us with your biggest moments, your smallest details and everything in between.
+
+From our circus to yours, wishing you a wonderful holiday season and a spectacular 2027.`,
+        hashtags: "#TheDogAndPonyShow",
+      },
+      {
+        id: "newyear",
+        date: "2026-12-31",
+        title: "New Year. New Tricks. Same Humans.",
+        subtitle: "New Year’s Eve post · static version.",
+        slides: [["PostNewYear.jpg", "New year. New tricks. Same humans."]],
+        caption: `Our 2027 resolutions, in no particular order:
+
+1. Fewer purple gradients, boxes and those damn eyebrows.
+2. Remember that generating isn't the same as creating.
+3. Never deliver a file that requires an archaeological expedition to edit.
+4. Use artificial intelligence. Exercise actual intelligence.
+5. Continue making our clients look ridiculously good.
+
+New tools. New possibilities. Same ridiculously talented humans behind the scenes.
+
+Happy New Year from The Dog & Pony Show. What's on your list?`,
+        hashtags: "#TheDogAndPonyShow",
+      },
     ],
   },
 ];

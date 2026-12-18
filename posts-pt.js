@@ -112,6 +112,32 @@ Entre respostas duvidosas nos jogos e algumas conversas sérias sobre o futuro d
 
 Mesma trupe. Truques novos. Muito pelo que agradecer.`,
     },
+    holidays: {
+      title: "Do nosso circo para o seu",
+      subtitle: "Post de fim de ano · versão estática. Marcar a Gillian internamente quando estiver no ar, para ela compartilhar com uma mensagem pessoal curta.",
+      caption: `Que ano debaixo da lona!
+
+Truques novos. Ferramentas novas. Alguns macacos voadores. E um monte de gente maravilhosa que fez tudo valer a pena.
+
+Aos nossos clientes: obrigado por confiarem a nós seus maiores momentos, seus menores detalhes e tudo o que fica no meio.
+
+Do nosso circo para o seu, desejamos boas festas e um 2027 espetacular.`,
+    },
+    newyear: {
+      title: "Ano novo. Truques novos. Os mesmos humanos.",
+      subtitle: "Post de Réveillon · versão estática.",
+      caption: `Nossas resoluções para 2027, sem ordem de importância:
+
+1. Menos gradientes roxos, caixinhas e aquelas malditas sobrancelhas.
+2. Lembrar que gerar não é o mesmo que criar.
+3. Nunca entregar um arquivo que exija uma expedição arqueológica para editar.
+4. Usar inteligência artificial. Exercitar inteligência de verdade.
+5. Continuar fazendo nossos clientes ficarem ridiculamente bem.
+
+Ferramentas novas. Possibilidades novas. Os mesmos humanos ridiculamente talentosos por trás das cortinas.
+
+Feliz Ano Novo da The Dog & Pony Show. O que está na sua lista?`,
+    },
     q1: {
       title: "A atração principal do 1º trimestre",
       subtitle: "Qual é a atração principal do seu?",
