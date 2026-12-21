@@ -234,8 +234,8 @@ From our circus to yours, wishing you a wonderful holiday season and a spectacul
         date: "2026-12-22",
         title: "From Our Circus to Yours · circus scene, animated",
         subtitle: "Holiday post · the big-top scene from the What the Claude?! film, moving (7-second loop), with and without audio. Same caption as the static one.",
-        silent: "PostChristmasCircusAnim-NoAudio.mp4",
-        slides: [["PostChristmasCircusAnim.mp4", "From our circus to yours. Santa and the Ringmaster raise their hats with the troupe under the big top. Happy holidays! Animated"]],
+        silent: "PostChristmasCircusAnim2-NoAudio.mp4",
+        slides: [["PostChristmasCircusAnim2.mp4", "From our circus to yours. Santa and the Ringmaster raise their hats with the troupe under the big top. Happy holidays! Animated"]],
         captionFrom: "holidays",
       },
       {
