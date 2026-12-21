@@ -127,6 +127,10 @@ Do nosso circo para o seu, desejamos boas festas e um 2027 espetacular.`,
       title: "Do nosso circo para o seu · cena do circo",
       subtitle: "Post de fim de ano · opção com a cena do circo do filme What the Claude?!. Mesma legenda da versão estática.",
     },
+    "holidays-circus-animated": {
+      title: "Do nosso circo para o seu · cena do circo, animada",
+      subtitle: "Post de fim de ano · a cena do circo do filme What the Claude?! em movimento (loop de 7 segundos), com e sem áudio. Mesma legenda da versão estática.",
+    },
     "holidays-animated": {
       title: "Do nosso circo para o seu · animado",
       subtitle: "Post de fim de ano · versão animada (loop de 7 segundos), com e sem áudio. Mesma legenda da versão estática.",
