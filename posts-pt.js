@@ -123,6 +123,10 @@ Aos nossos clientes: obrigado por confiarem a nós seus maiores momentos, seus m
 
 Do nosso circo para o seu, desejamos boas festas e um 2027 espetacular.`,
     },
+    "holidays-circus": {
+      title: "Do nosso circo para o seu · cena do circo",
+      subtitle: "Post de fim de ano · opção com a cena do circo do filme What the Claude?!. Mesma legenda da versão estática.",
+    },
     "holidays-animated": {
       title: "Do nosso circo para o seu · animado",
       subtitle: "Post de fim de ano · versão animada (loop de 7 segundos), com e sem áudio. Mesma legenda da versão estática.",

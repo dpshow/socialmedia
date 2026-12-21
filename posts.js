@@ -222,6 +222,14 @@ From our circus to yours, wishing you a wonderful holiday season and a spectacul
         hashtags: "#TheDogAndPonyShow",
       },
       {
+        id: "holidays-circus",
+        date: "2026-12-22",
+        title: "From Our Circus to Yours · circus scene",
+        subtitle: "Holiday post · option with the big-top scene from the What the Claude?! film. Same caption as the static one.",
+        slides: [["PostChristmasCircus.jpg", "From our circus to yours. Santa and the Ringmaster raise their hats with the troupe under the big top. Happy holidays!"]],
+        captionFrom: "holidays",
+      },
+      {
         id: "holidays-animated",
         date: "2026-12-22",
         title: "From Our Circus to Yours · animated",
